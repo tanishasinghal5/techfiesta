@@ -31,7 +31,7 @@ function formatEpoch(epoch: number): string {
 }
 
 const BTN =
-  "rounded border border-border px-2.5 py-1 text-sm hover:bg-canvas focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50";
+  "rounded border border-border px-2.5 py-1 text-sm hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50";
 
 export function ReplayControls({ result, ringId, onEpochChange, clock = browserClock }: ReplayControlsProps) {
   const bounds = useMemo(() => replayBounds(result, ringId), [result, ringId]);

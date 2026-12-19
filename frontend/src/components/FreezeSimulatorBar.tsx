@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { formatInr } from "../lib/format";
 import { ApiError, api, isAbortError } from "../services/apiClient";
+import { downloadStr } from "../services/strDownload";
 import type { AnalysisResult, FreezeResponse } from "../types/api";
 
 /** Server limit (backend RingParams.freeze_max_ids). */
@@ -30,7 +31,7 @@ export function togglePick(picked: string[], id: string, max = MAX_FREEZE_IDS): 
 }
 
 const BTN =
-  "rounded border border-border px-2.5 py-1 text-sm hover:bg-canvas focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50";
+  "rounded border border-border px-2.5 py-1 text-sm hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50";
 
 export function FreezeSimulatorBar({
   result,
@@ -94,6 +95,16 @@ export function FreezeSimulatorBar({
     }
   }
 
+  async function download() {
+    if (!ring) return;
+    try {
+      await downloadStr({ result, ringId: ring.ring_id, freeze: outcome, generatedAt: new Date() });
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? `Could not create the PDF: ${err.message}` : "Could not create the PDF.");
+    }
+  }
+
   function clear() {
     inflight.current?.abort();
     onPickedChange([]);
@@ -121,7 +132,7 @@ export function FreezeSimulatorBar({
               <button
                 type="button"
                 aria-label={`Remove ${id}`}
-                className="rounded-full px-1 hover:bg-blue-500/30 focus:outline-none focus:ring-2 focus:ring-accent"
+                className="rounded-full px-1 hover:bg-blue-500/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 onClick={() => onPickedChange(picked.filter((p) => p !== id))}
               >
                 ✕
@@ -129,12 +140,12 @@ export function FreezeSimulatorBar({
             </li>
           ))}
         </ul>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-slate-400">
           {picked.length}/{MAX_FREEZE_IDS}
         </span>
         <button
           type="button"
-          className="rounded bg-accent px-3 py-1 text-sm font-medium text-white hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:opacity-50"
+          className="rounded bg-accent px-3 py-1 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-50"
           onClick={() => void run()}
           disabled={picked.length === 0 || busy}
         >
@@ -142,6 +153,15 @@ export function FreezeSimulatorBar({
         </button>
         <button type="button" className={BTN} onClick={clear} disabled={picked.length === 0 && !outcome}>
           Clear
+        </button>
+        <button
+          type="button"
+          className={BTN}
+          onClick={() => void download()}
+          disabled={!ring}
+          title={ring ? `STR for ${ring.label}${outcome ? ", including the freeze results" : ""}` : undefined}
+        >
+          Download STR PDF
         </button>
       </div>
 

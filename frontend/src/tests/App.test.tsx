@@ -7,6 +7,22 @@ import { ApiError, MAX_UPLOAD_BYTES, request, validateCsvFile } from "../service
 import { formatInr } from "../lib/format";
 import { makeResult, presets } from "./fixtures";
 
+// The real PDF is built; only the browser download (save) is recorded instead of triggered.
+const saved = vi.hoisted(() => [] as { filename: string; pages: number }[]);
+vi.mock("jspdf", async (importOriginal) => {
+  const real = await importOriginal<typeof import("jspdf")>();
+  class RecordingPdf extends real.jsPDF {
+    constructor(...args: ConstructorParameters<typeof real.jsPDF>) {
+      super(...args);
+      this.save = ((filename: string) => {
+        saved.push({ filename, pages: this.getNumberOfPages() });
+        return this;
+      }) as unknown as typeof this.save;
+    }
+  }
+  return { ...real, jsPDF: RecordingPdf, default: RecordingPdf };
+});
+
 type Handler = (url: string, init: RequestInit) => Response | Promise<Response>;
 
 function json(body: unknown, status = 200): Response {
@@ -72,7 +88,8 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
     await loaded();
-    const rings = within(screen.getByTestId("ring-list")).getAllByRole("button");
+    // Ring rows are toggle buttons; each row also has a separate PDF download button.
+    const rings = within(screen.getByTestId("ring-list")).getAllByRole("button", { pressed: false });
     expect(rings.map((r) => r.textContent)).toEqual([
       expect.stringContaining("Ring A"),
       expect.stringContaining("Ring B"),
@@ -195,6 +212,40 @@ describe("apiClient", () => {
     const controller = new AbortController();
     await request("/api/presets", { signal: controller.signal });
     expect(calls[0]!.init.signal).toBe(controller.signal);
+  });
+
+  it("downloads an STR PDF per ring from the sidebar and from the freeze bar", async () => {
+    mockFetch(defaultHandler());
+    saved.length = 0;
+    const user = userEvent.setup();
+    render(<App />);
+    await loaded();
+    await user.click(screen.getByRole("button", { name: "Download STR PDF for Ring A" }));
+    await user.click(screen.getByRole("button", { name: "Download STR PDF for Ring B" }));
+    const stamp = new Date();
+    const ymd = `${stamp.getFullYear()}${String(stamp.getMonth() + 1).padStart(2, "0")}${String(stamp.getDate()).padStart(2, "0")}`;
+    await waitFor(() => expect(saved).toHaveLength(2));
+    expect(saved.map((s) => s.filename)).toEqual([
+      `MuleTrace_STR_Ring_A_${ymd}.pdf`,
+      `MuleTrace_STR_Ring_B_${ymd}.pdf`,
+    ]);
+    expect(saved.every((s) => s.pages >= 1)).toBe(true);
+    // Freeze bar defaults to the highest-risk ring (Ring A).
+    await user.click(screen.getByRole("button", { name: "Download STR PDF" }));
+    await waitFor(() => expect(saved).toHaveLength(3));
+    expect(saved[2]!.filename).toBe(`MuleTrace_STR_Ring_A_${ymd}.pdf`);
+  });
+
+  it("has a skip link that moves focus to the investigation area", async () => {
+    mockFetch(defaultHandler());
+    const user = userEvent.setup();
+    render(<App />);
+    await loaded();
+    await user.tab();
+    const skip = screen.getByRole("link", { name: "Skip to investigation" });
+    expect(skip).toHaveFocus();
+    expect(skip).toHaveAttribute("href", "#investigation");
+    expect(document.getElementById("investigation")).toHaveAttribute("tabindex", "-1");
   });
 
   it("validates CSV files client-side", () => {

@@ -12,6 +12,7 @@ import {
   type GraphNodeDatum,
 } from "../lib/graphFilters";
 import { formatInr, formatScore, roleLabel } from "../lib/format";
+import { prefersReducedMotion } from "../lib/motion";
 import type { AnalysisResult } from "../types/api";
 
 export interface GraphCanvasProps {
@@ -84,6 +85,7 @@ export function GraphCanvas({
   const [hideNoise, setHideNoise] = useState(true);
   const [showDevices, setShowDevices] = useState(false);
   const [detailed, setDetailed] = useState(false);
+  const reducedMotion = useMemo(prefersReducedMotion, []);
 
   const fitted = useRef(false);
 
@@ -233,8 +235,8 @@ export function GraphCanvas({
         </label>
         <button
           type="button"
-          className="rounded border border-border px-2 py-1 hover:bg-canvas focus:outline-none focus:ring-2 focus:ring-accent"
-          onClick={() => graph.current?.zoomToFit(400, 40)}
+          className="rounded border border-border px-2 py-1 hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          onClick={() => graph.current?.zoomToFit(reducedMotion ? 0 : 400, 40)}
         >
           Fit to view
         </button>
@@ -243,8 +245,8 @@ export function GraphCanvas({
         </span>
       </div>
       <div className="flex flex-wrap gap-3 px-3 py-1 text-xs text-slate-400" aria-label="Legend">
-        <Legend color={COLORS.high} text="High" />
-        <Legend color={COLORS.medium} text="Medium" />
+        <Legend color={COLORS.high} text="High (H)" />
+        <Legend color={COLORS.medium} text="Medium (M)" />
         <Legend color={COLORS.low} text="Low" />
         <Legend color={COLORS.mitigated} text="False positive" />
         <Legend color={COLORS.choke} text="Choke point" />
@@ -271,11 +273,13 @@ export function GraphCanvas({
           linkLineDash={linkDash}
           linkDirectionalArrowLength={linkArrow}
           linkDirectionalArrowRelPos={1}
-          cooldownTicks={120}
+          // Reduced motion: lay the graph out before the first paint instead of animating it.
+          warmupTicks={reducedMotion ? 120 : 0}
+          cooldownTicks={reducedMotion ? 0 : 120}
           onEngineStop={() => {
             if (fitted.current) return; // fit once per analysis, not after every filter toggle
             fitted.current = true;
-            graph.current?.zoomToFit(400, 40);
+            graph.current?.zoomToFit(reducedMotion ? 0 : 400, 40);
           }}
           onZoom={onZoom}
           onNodeClick={(node) => onSelect(String(node.id))}

@@ -69,7 +69,7 @@ def client_module() -> Any:
 # --------------------------------------------------------------------------- presets / analyze
 
 
-def test_fr06_four_presets_listed(client: TestClient) -> None:
+def test_ac1_four_presets_listed(client: TestClient) -> None:
     resp = client.get("/api/presets")
     assert resp.status_code == 200
     presets = resp.json()
@@ -86,7 +86,7 @@ def test_fr06_four_presets_listed(client: TestClient) -> None:
         assert p["transaction_count"] == lines
 
 
-def test_fr06_combined_demo_has_three_rings_and_full_contract(demo: dict[str, Any]) -> None:
+def test_ac1_combined_demo_has_three_rings_and_full_contract(demo: dict[str, Any]) -> None:
     assert demo["summary"]["detected_rings"] >= 3
     assert len(demo["rings"]) == demo["summary"]["detected_rings"]
     assert {r["pattern_type"] for r in demo["rings"]} == {
@@ -118,7 +118,7 @@ def test_nfr05_response_has_no_nan_and_round_trips(demo: dict[str, Any]) -> None
     assert json.loads(parsed.model_dump_json()) == demo
 
 
-def test_fr06_nodes_edges_and_links_follow_the_contract(demo: dict[str, Any]) -> None:
+def test_ac1_nodes_edges_and_links_follow_the_contract(demo: dict[str, Any]) -> None:
     nodes = {n["id"]: n for n in demo["nodes"]}
     flagged = {a for a, n in nodes.items() if n["risk_tier"] != "LOW"}
     for n in demo["nodes"]:
@@ -148,7 +148,7 @@ def test_fr06_nodes_edges_and_links_follow_the_contract(demo: dict[str, Any]) ->
 # --------------------------------------------------------------------------- upload
 
 
-def test_fr06_valid_upload_returns_200_and_a_session(client: TestClient) -> None:
+def test_ac1_valid_upload_returns_200_and_a_session(client: TestClient) -> None:
     data = (PRESET_DIR / "preset_smurfing.csv").read_bytes()
     resp = client.post(
         "/api/upload",
@@ -164,7 +164,7 @@ def test_fr06_valid_upload_returns_200_and_a_session(client: TestClient) -> None
     assert again["session_id"] == body["session_id"]
 
 
-def test_fr06_tiny_upload_with_few_accounts_is_safe(client: TestClient) -> None:
+def test_ac1_tiny_upload_with_few_accounts_is_safe(client: TestClient) -> None:
     resp = client.post("/api/upload", files={"file": ("t.csv", _small_csv(), "text/csv")})
     assert resp.status_code == 200, resp.text
     body = resp.json()
@@ -212,7 +212,7 @@ def test_nfr02_upload_without_file_or_bad_threshold_is_422(client: TestClient) -
 # --------------------------------------------------------------------------- re-score
 
 
-def test_fr06_rescore_changes_tiers_without_rebuilding_graph(
+def test_ac1_rescore_changes_tiers_without_rebuilding_graph(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     calls = {"n": 0}
@@ -293,7 +293,7 @@ def test_nfr02_malformed_json_is_422(client: TestClient) -> None:
 # --------------------------------------------------------------------------- sessions
 
 
-def test_fr06_sixth_session_evicts_the_first(client: TestClient) -> None:
+def test_nfr03_sixth_session_evicts_the_first(client: TestClient) -> None:
     ids = [_analyze(client, preset_id="preset_smurfing")["session_id"] for _ in range(6)]
     assert len(set(ids)) == 6
     _envelope(client.post("/api/analyze", json={"session_id": ids[0]}), 404, "SESSION_NOT_FOUND")
@@ -312,7 +312,7 @@ def _state(sid: str) -> SessionState:
     )
 
 
-def test_fr06_lru_order_get_refreshes_and_delete() -> None:
+def test_nfr03_lru_order_get_refreshes_and_delete() -> None:
     store = SessionStore(max_size=2)
     store.put(_state("a"))
     store.put(_state("b"))
@@ -325,7 +325,7 @@ def test_fr06_lru_order_get_refreshes_and_delete() -> None:
         SessionStore(max_size=0)
 
 
-def test_fr06_concurrent_put_and_get_is_safe() -> None:
+def test_nfr03_concurrent_put_and_get_is_safe() -> None:
     store = SessionStore(max_size=5)
     errors: list[BaseException] = []
 
@@ -423,7 +423,7 @@ def test_fr03_trail_unknown_session_or_account_is_404(
 # --------------------------------------------------------------------------- Step 3.2: freeze
 
 
-def test_fr07_freeze_choke_points_blocks_flow(client: TestClient, session: dict[str, Any]) -> None:
+def test_fr08_freeze_choke_points_blocks_flow(client: TestClient, session: dict[str, Any]) -> None:
     sid = session["session_id"]
     smurf = _ring(session, "SMURFING")
     resp = client.post(
@@ -443,7 +443,7 @@ def test_fr07_freeze_choke_points_blocks_flow(client: TestClient, session: dict[
     json.dumps(body, allow_nan=False)
 
 
-def test_fr07_freeze_auto_k(client: TestClient, session: dict[str, Any]) -> None:
+def test_fr08_freeze_auto_k(client: TestClient, session: dict[str, Any]) -> None:
     sid = session["session_id"]
     body = client.post(f"/api/sessions/{sid}/simulate-freeze", json={"auto_k": 2}).json()
     assert len(body["frozen_ids"]) == 2
@@ -462,14 +462,14 @@ def test_fr07_freeze_auto_k(client: TestClient, session: dict[str, Any]) -> None
         {"account_ids": ["a"], "extra": True},
     ],
 )
-def test_fr07_freeze_invalid_body_is_422(
+def test_fr08_freeze_invalid_body_is_422(
     client: TestClient, session: dict[str, Any], body: dict[str, Any]
 ) -> None:
     resp = client.post(f"/api/sessions/{session['session_id']}/simulate-freeze", json=body)
     _envelope(resp, 422, "VALIDATION_ERROR")
 
 
-def test_fr07_freeze_unknown_session_or_account_is_404(
+def test_fr08_freeze_unknown_session_or_account_is_404(
     client: TestClient, session: dict[str, Any]
 ) -> None:
     body = {"account_ids": ["ghost@upi"]}
@@ -667,7 +667,7 @@ def test_fr08_unknown_verdict_raises() -> None:
         apply_pin(50.0, "MAYBE")
 
 
-def test_fr06_detected_cycles_counts_only_fully_flagged_loops(client: TestClient) -> None:
+def test_fr02_detected_cycles_counts_only_fully_flagged_loops(client: TestClient) -> None:
     layering = _analyze(client, preset_id="preset_layering_cycle")
     smurfing = _analyze(client, preset_id="preset_smurfing")
     assert layering["summary"]["detected_cycles"] >= 1

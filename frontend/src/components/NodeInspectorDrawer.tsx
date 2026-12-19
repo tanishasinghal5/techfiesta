@@ -69,6 +69,14 @@ export function NodeInspectorDrawer({
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const [trail, setTrail] = useState<TrailState>({ status: "loading" });
+  const review = useRef<HTMLDivElement>(null);
+
+  // A review button is disabled while saving and then swapped for Undo (or back), which drops
+  // keyboard focus to <body>. Put it back on the review controls so Tab and Escape keep working.
+  useEffect(() => {
+    if (pending || !dialog.current || dialog.current.contains(document.activeElement)) return;
+    review.current?.querySelector<HTMLButtonElement>("button:not([disabled])")?.focus();
+  }, [pending, node.analyst_status]);
 
   // Focus the dialog on open and give focus back to the trigger on close.
   useEffect(() => {
@@ -118,7 +126,11 @@ export function NodeInspectorDrawer({
 
   const bars = node.shap_reasons.map((r) => ({ feature: r.feature, impact: r.impact }));
   const tierClass =
-    node.risk_tier === "HIGH" ? "bg-risk-high" : node.risk_tier === "MEDIUM" ? "bg-risk-medium" : "bg-slate-600";
+    node.risk_tier === "HIGH"
+      ? "bg-risk-high text-white"
+      : node.risk_tier === "MEDIUM"
+        ? "bg-risk-medium text-canvas"
+        : "bg-slate-600 text-white";
 
   return (
     <div
@@ -135,7 +147,7 @@ export function NodeInspectorDrawer({
             {node.id}
           </h2>
           <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
-            <span className={`rounded px-1.5 py-0.5 font-semibold text-white ${tierClass}`}>
+            <span className={`rounded px-1.5 py-0.5 font-semibold ${tierClass}`}>
               {formatScore(node.risk_score)} {node.risk_tier}
             </span>
             <span className="rounded border border-border px-1.5 py-0.5 text-slate-200" data-testid="role-badge">
@@ -157,7 +169,7 @@ export function NodeInspectorDrawer({
           type="button"
           aria-label="Close inspector"
           onClick={onClose}
-          className="rounded px-2 py-1 text-slate-300 hover:bg-canvas hover:text-white focus:outline-none focus:ring-2 focus:ring-accent"
+          className="rounded px-2 py-1 text-slate-300 hover:bg-canvas hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           ✕
         </button>
@@ -169,7 +181,7 @@ export function NodeInspectorDrawer({
             <h3 id="review-title" className="mb-2 font-semibold text-white">
               Analyst review
             </h3>
-            <div className="flex flex-wrap items-center gap-2">
+            <div ref={review} className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-slate-400" data-testid="analyst-status">
                 Status:{" "}
                 {node.analyst_status === "UNREVIEWED"
@@ -184,7 +196,7 @@ export function NodeInspectorDrawer({
                     type="button"
                     disabled={pending}
                     onClick={() => void send("CONFIRMED_FRAUD")}
-                    className="rounded bg-risk-high px-2.5 py-1 font-medium text-white hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-300 disabled:opacity-50"
+                    className="rounded bg-risk-high px-2.5 py-1 font-medium text-white hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300 disabled:opacity-50"
                   >
                     Confirm fraud
                   </button>
@@ -192,7 +204,7 @@ export function NodeInspectorDrawer({
                     type="button"
                     disabled={pending}
                     onClick={() => void send("FALSE_POSITIVE")}
-                    className="rounded bg-risk-mitigated px-2.5 py-1 font-medium text-white hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-300 disabled:opacity-50"
+                    className="rounded bg-emerald-700 px-2.5 py-1 font-medium text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:opacity-50"
                   >
                     Mark false positive
                   </button>
@@ -202,7 +214,7 @@ export function NodeInspectorDrawer({
                   type="button"
                   disabled={pending}
                   onClick={() => void send(undo)}
-                  className="rounded border border-border px-2.5 py-1 text-slate-100 hover:bg-panel focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50"
+                  className="rounded border border-border px-2.5 py-1 text-slate-100 hover:bg-panel focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
                 >
                   Undo
                 </button>
@@ -268,8 +280,8 @@ export function NodeInspectorDrawer({
           </h3>
           {trail.status === "loading" && (
             <div className="space-y-2" data-testid="trail-loading">
-              <div className="h-6 animate-pulse rounded bg-canvas" />
-              <div className="h-6 animate-pulse rounded bg-canvas" />
+              <div className="h-6 motion-safe:animate-pulse rounded bg-canvas" />
+              <div className="h-6 motion-safe:animate-pulse rounded bg-canvas" />
             </div>
           )}
           {trail.status === "error" && <p className="text-red-300">{trail.message}</p>}
@@ -302,28 +314,28 @@ function TrailList({
         {title} · {trails.length}
       </h4>
       {trails.length === 0 ? (
-        <p className="text-xs text-slate-500">No chronological trails within the window.</p>
+        <p className="text-xs text-slate-400">No chronological trails within the window.</p>
       ) : (
         <ol className="space-y-1">
           {trails.map((t) => (
             <li key={t.transaction_ids.join("|")} className="flex flex-wrap items-center gap-1 text-xs">
               {t.accounts.map((a, i) => (
                 <span key={`${a}-${i}`} className="flex items-center gap-1">
-                  {i > 0 && <span className="text-slate-500" aria-hidden="true">→</span>}
+                  {i > 0 && <span className="text-slate-400" aria-hidden="true">→</span>}
                   {a === self ? (
                     <span className="rounded bg-accent/30 px-1 font-mono text-white">{a}</span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => onSelect(a)}
-                      className="rounded px-1 font-mono text-blue-300 hover:bg-canvas hover:underline focus:outline-none focus:ring-2 focus:ring-accent"
+                      className="rounded px-1 font-mono text-blue-300 hover:bg-canvas hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       {a}
                     </button>
                   )}
                 </span>
               ))}
-              <span className="text-slate-500">({t.depth} hops)</span>
+              <span className="text-slate-400">({t.depth} hops)</span>
             </li>
           ))}
         </ol>

@@ -86,7 +86,7 @@ export function ThresholdPanel({ current, busy, onApply }: ThresholdPanelProps) 
       <div className="flex gap-2">
         <button
           type="button"
-          className="rounded border border-border px-2.5 py-1 hover:bg-canvas focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50"
+          className="rounded border border-border px-2.5 py-1 hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
           disabled={same(draft, DEFAULT_THRESHOLDS)}
           onClick={() => setDraft(DEFAULT_THRESHOLDS)}
         >
@@ -94,7 +94,7 @@ export function ThresholdPanel({ current, busy, onApply }: ThresholdPanelProps) 
         </button>
         <button
           type="submit"
-          className="rounded bg-accent px-3 py-1 font-medium text-white hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:opacity-50"
+          className="rounded bg-accent px-3 py-1 font-medium text-white hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-50"
           disabled={busy || !dirty}
         >
           {busy ? "Recalculating…" : "Apply & Recalculate"}

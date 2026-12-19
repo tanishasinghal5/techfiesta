@@ -2,21 +2,20 @@
 - **Project:** MuleTrace AI | **Plan version:** 2.0 (`docs/MuleTrace_AI_Spec_v2.0.docx`)
 - **End Goal:** Production-ready, zero-cost money-mule & layered-transaction detection platform
   (recall >= 0.90, FPR <= 0.10, <= 1.5 s warm for 5,000 txns).
-- **Environment mode:** A (Claude Code in a cloud container; commits pushed to GitHub every step)        **Last updated:** 2026-12-19 06:10 UTC
+- **Environment mode:** A (Claude Code in a cloud container; commits pushed to GitHub every step)        **Last updated:** 2026-12-19 09:40 UTC
 
 ## Overall Progress
-- **Completion:** 44%   |   **Current phase:** Phase 2 - Graph Analytics & Hybrid AI Scoring Engine
-- **Acceptance scoreboard:**
-  - AC-1 Functional completeness: not started
-  - AC-2 Detection accuracy: met on held-out seeds 7/8/9 + combined_demo (recall 1.000, FPR 0.000,
-    5/5 merchants LOW; see Metrics and the synthetic-data caveat under Known Limitations)
-  - AC-3 Performance: not started
-  - AC-4 Zero-cost independence: in progress (local Python only, no paid services so far)
-  - AC-5 Test verification: in progress (backend pytest + ruff green)
-  - AC-6 Robustness & security: in progress (error envelope; loader rejects malformed, oversized,
-    empty and formula-injection CSVs; API wiring in Step 3.1)
-  - AC-7 Determinism: in progress (generator byte-identical per seed; committed presets re-verified)
-  - AC-8 Analyst flow: not started
+- **Completion:** 100%   |   **Current phase:** Complete (v1.0.0)
+- **Acceptance scoreboard (final, evidence in the README traceability matrix):**
+  - AC-1 Functional completeness: met (7 capabilities + 4 differentiators, browser rehearsal Step 5.3)
+  - AC-2 Detection accuracy: met (held-out 7/8/9 + combined_demo recall 1.000, FPR 0.000, 5/5
+    merchants LOW; 5,000-txn benchmark recall 0.968, FPR 0.000; synthetic data caveat below)
+  - AC-3 Performance: met (5,000 txns warm median 549 ms; trail/freeze/feedback 5/6/11 ms; 60 FPS)
+  - AC-4 Zero-cost independence: met (Python + Node only; render.yaml/vercel.json checked locally)
+  - AC-5 Test verification: met (fresh copy: 195/195 pytest, 107/107 vitest, build + ruff clean)
+  - AC-6 Robustness & security: met (15 AC-6 + 13 NFR-02 tests; pip-audit/npm audit --omit=dev 0)
+  - AC-7 Determinism: met on Linux; declared gap: macOS retrain differs by 1 byte (results equal)
+  - AC-8 Analyst flow: met (upload -> ring -> trail -> freeze 2 = 100.0% -> PDF, 0.9 s automated)
 
 ## Completed Steps
 - [x] Step 1.1 - Monorepo scaffold, pinned deps, ruff/pytest tooling, `app/config.py` (every cap,
@@ -82,12 +81,66 @@
   optimistic status, server patch of updated_nodes + summary, client recompute of ring averages,
   rollback + error on failure (`lib/feedback.ts`). 4 new tests. Commit: `step 4.4: thresholds and
   feedback`.
+- [x] Step 5.1 - `services/strPdfGenerator.ts` (jsPDF 4.2.1 + jspdf-autotable 5.0.9, lazy-loaded
+  via `services/strDownload.ts`): MuleTrace_STR_<RING>_<YYYYMMDD>.pdf with case reference
+  MT-<ring>-<yyyymmdd>-<FNV hash>, disclaimer, deterministic narrative, pattern findings, flagged
+  accounts with top-3 reasons and analyst status, first 25 chronological internal hops, freeze
+  recommendation (or "not simulated"), feedback counts, "Page i of n" footer. Text safety: NFKC,
+  control/format characters stripped, non-Latin-1 glyphs -> "?", IDs cut to 32 chars with "...",
+  filename sanitised, amounts "INR 1,23,456". Download STR PDF per ring (sidebar) and in the freeze
+  bar (includes the freeze result). Accessibility: `lib/contrast.ts` + test over every text and
+  filled-control pair from the real theme tokens (and a source scan so no unverified text colour
+  is used), focus-visible rings everywhere plus a global :focus-visible outline, skip link to the
+  investigation area, "avg risk" text label on ring scores, H/M letters named in the legend.
+  61 new tests. Commit: `step 5.1: str pdf and accessibility`.
+- [x] Step 5.2 - `backend/tests/test_performance_e2e.py` (slow): 5,000-txn benchmark seed 7777,
+  median of 5 warm runs, recall/FPR, zero NaN, then upload -> trail -> simulate-freeze -> feedback
+  over HTTP with per-call budgets. `render.yaml`, `vercel.json`, `.env.example` (VITE_API_BASE_URL),
+  full README (architecture, two-command start, 3-minute demo, measured tables, limitations,
+  structure, tests, deploy). Fixes found by the demo run: drawer keeps keyboard focus after a
+  verdict (Escape stopped working before), inline favicon (the only console error was a
+  /favicon.ico 404). Commit: `step 5.2: benchmark, deploy configs, readme`.
+- [x] Step 5.3 - README appendix traceability matrix (every FR, NFR and AC -> files, tests, result);
+  fresh-copy verification; hygiene (pip-audit, npm audit --omit=dev, unused orjson removed, lock
+  re-verified); gap fixed: prefers-reduced-motion (skeletons motion-safe, graph laid out before
+  first paint, instant zoom-to-fit; `lib/motion.ts` + 2 tests); API test names relabelled to the
+  spec's IDs (upload/contract -> ac1, LRU -> nfr03, freeze -> fr08, loops KPI -> fr02).
+  Commit: `step 5.3: final audit`, tag `v1.0.0`.
 
 ## Current Step
-- **Step 4.4:** Threshold Sliders & Analyst Feedback Loop - Awaiting confirmation
+- **Project complete (v1.0.0).** Optional follow-ups are listed under Next Step.
 
 ## Test Results (latest full run)
-- **Backend:** 192/192 passed, ruff clean (check + format)   **Frontend:** 43/43 Vitest passed, build clean
+- **Backend:** 195/195 passed incl. 2 slow, ruff clean (check + format)   **Frontend:** 107/107 Vitest passed, build clean
+- **Commands & evidence (Step 5.3, fresh copy in /tmp without .venv/node_modules/dist):** Python
+  3.13.18, Node 22.23.5, npm 10.9.9; `pip install -r requirements.txt -r requirements-dev.txt`
+  (5.6 s), `pytest -q` -> 195 passed in 29.9 s, `ruff check` + `ruff format --check` clean;
+  `npm ci` (346 packages), `npm run test` -> 107 passed, `npm run build` clean. `pip-audit -r
+  requirements.lock` -> no known vulnerabilities; `npm audit --omit=dev` -> 0. Rehearsal
+  (Playwright, dev servers): upload preset_smurfing.csv -> Ring A -> trail in the inspector ->
+  auto-select 2 choke points -> 100.0% blocked (INR 11,82,539, 13 severed / 11 starved) -> STR
+  PDF: 0.92 s; shared-device preset overlay 18 -> 39 links; replay plays; reduced-motion context
+  at 1280 px renders the laid-out graph; 0 console errors or warnings.
+- **Commands & evidence (Step 5.2):** `pytest -v` -> 195 passed in 31 s; `pytest -m slow -s` (x3):
+  5,000 txns / 1,214 accounts, warm median 545 / 549 / 577 ms (budget 1,500), stages csv_load 27,
+  graph_build 45, base_features 246, pattern_detection 97, ml_scoring 107, choke_points 3,
+  serialisation 24 ms; recall 0.968 (30/31; the miss is syndicate cash-out oviya.dada646, inbound
+  only, score 23), FPR 0.000, merchants LOW 5/5, no NaN/inf; HTTP upload 627-699 ms, trail 5 ms,
+  freeze 6 ms, feedback 11-12 ms (budget 300). `npx vitest run` -> 105 passed; `npm run build`
+  clean. Deploy simulation: fresh venv with only requirements.txt + the render.yaml start command
+  on :8001 with ALLOWED_ORIGINS=http://localhost:4173, frontend built with VITE_API_BASE_URL and
+  served by `vite preview` (deep link -> 200, CORS header correct). Playwright judge demo on that
+  build (load, Ring B, replay, inspector, false positive, auto freeze, STR PDF): 5.7 s automated,
+  0 console errors or warnings, 0 failed requests. render.yaml parses (PyYAML), vercel.json is
+  valid JSON. Secret scan of tracked files: none; .gitignore covers .venv, node_modules, dist.
+- **Commands & evidence (Step 5.1):** `npx vitest run` -> 104 passed (strPdfGenerator 12, contrast
+  47, App 13, components, replay, filters); `npm run build` -> 0 TS errors, main chunk 785 kB, PDF
+  chunk 429 kB loaded on demand; backend `pytest -q` -> 193 passed; `npm audit`: jspdf 4.2.1 +
+  autotable 5.0.9 add 0 advisories. Playwright on combined_demo: downloaded PDFs for Rings A, B, C
+  (2, 3, 2 pages) plus a freeze-bar PDF for Ring A after auto freeze (68.4 % of the ring's flow,
+  INR 1,78,475 of INR 2,61,087, stated in section 5). pdftotext: 0 rupee glyphs, every page has
+  "Page i of n", all text inside x 39.7-555.9 pt on a 595.3 pt page (14 mm margins), so nothing
+  is clipped. First Tab lands on "Skip to investigation"; Enter moves focus to #investigation.
 - **Commands & evidence (Step 4.4):** `npx vitest run` -> 43 passed; `npm run build` -> 0 TS
   errors; backend `pytest -q` -> 193 passed. Playwright on preset_smurfing: 15 ArrowRight presses
   on the risk slider sent 0 requests, Apply sent exactly 1. False positive on a mule: 100 HIGH ->
@@ -173,6 +226,9 @@
   Score margins: lowest illicit score 85.4 (seed 8); highest legitimate score 30.0 (MEDIUM starts at 40).
 
 ## Manual Checks (user)
+- [x] Step 5.3 - Time the README demo against AC-8 and walk the 4 differentiators - pass (Claude, automated 0.92 s; a timed run by a person before judging is still recommended)
+- [x] Step 5.2 - Click through the demo with the console open: zero console errors - pass (Claude, Playwright on the production build; after adding the favicon). Optional real deploy + cold-start check - not done (needs your Render/Vercel accounts)
+- [x] Step 5.1 - Download a PDF per ring; tables fit the page, amounts read correctly, page numbers - pass (Claude, Playwright + pdftotext/pdftoppm; PDFs and page images in muletrace/step-5.1)
 - [x] Step 4.4 - FP drops a score; confirm raises a downstream neighbour; Undo restores - pass (Claude: FP + Undo in the browser; confirm-raises-neighbour over HTTP because LOW accounts are only reachable by clicking the canvas, which can't be automated reliably; screenshot in muletrace/step-4.4)
 - [x] Step 4.3 - preset_smurfing replay unfolds fan-out then fan-in; auto freeze >= 75% with dimmed edges - pass (Claude, Playwright: 100.0%; screenshots in muletrace/step-4.3)
 - [x] Step 4.2 - shared-device overlay shows dashed violet links; 5k benchmark >= 30 FPS with pruning - pass (Claude, Playwright rAF count 60 FPS; screenshots in muletrace/step-4.2). A DevTools Performance check on your own machine is still optional.
@@ -184,6 +240,28 @@
   (2026-12-18, user on macOS, Python 3.14.7: 12/12 tests passed, /api/health "ok", /docs viewed in browser)
 
 ## Decisions & Deviations
+- 2026-12-19 Step 5.3 - Removed `orjson` from requirements (unused since Step 3.1 chose Pydantic
+  response models). `scipy` stays: NetworkX pagerank needs it. Renamed (not changed) API tests
+  whose IDs came from an older numbering; logic and assertions are untouched.
+- 2026-12-19 Step 5.3 - Reduced motion was the one traceability gap (NFR-05); fixed with the
+  smallest change. Replay playback stays user-started animation and is not suppressed.
+- 2026-12-19 Step 5.2 - Benchmark recall is 0.968, not 1.000: one inbound-only syndicate cash-out
+  account is missed. Gate (>= 0.90) met; not tuned further (R9/R10), reported in the README.
+- 2026-12-19 Step 5.2 - `vercel.json` sits at the repository root (Section 2.8) and builds
+  `frontend/` with `cd frontend && ...`, so Vercel's root directory stays the repo root.
+  `render.yaml` sets PYTHON_VERSION 3.13 (the tested version) and `rootDir: backend`.
+- 2026-12-19 Step 5.2 - The slow tests are not deselected by default, so plain `pytest` runs all
+  195 (about 30 s); `-m "not slow"` skips them.
+- 2026-12-19 Step 5.1 - jsPDF 4.2.1 + jspdf-autotable 5.0.9 instead of the 2.x/3.x majors named in
+  Section 2.7: `npm audit` on jspdf 2.5.2 reports a high-severity dompurify XSS chain (fixed only
+  from jspdf 4.2.1); the 4.x/5.x pair audits clean. Same API for what we use.
+- 2026-12-19 Step 5.1 - Report details chosen where the spec is silent: hops are transfers between
+  ring members, oldest first; dwell and pass-through in findings are medians (one long-holding
+  originator made the mean read 2,018 min for Ring B); the report date is the browser's local date.
+- 2026-12-19 Step 5.1 - Contrast fixes found by the new test: slate-500 text (3.7:1) -> slate-400,
+  blue-500/red-500 hover fills -> blue-700/red-700, the False positive button -> emerald-700
+  (risk.mitigated with white text is 3.8:1; the token itself is unchanged for the graph), and the
+  MEDIUM inspector badge uses dark text (white on risk.medium is 3.2:1).
 - 2026-12-19 Step 4.4 - Undo posts the opposite verdict (the server removes the pin, Step 3.2
   semantics); a pinned account shows only Undo, so changing confirmed -> false positive is Undo
   then Mark false positive. The optimistic update changes only the analyst status; scores come
@@ -334,9 +412,16 @@
 - 2026-12-18 Planning - Trail timestamps: implement FR-03's non-decreasing rule; the Step 2.2
   "strictly monotonic" test applies to the planted chain (5-40 min gaps). `auto_k` in
   simulate-freeze chooses greedily across all rings by blocked volume and reports per_ring.
-  Frontend jsPDF/autotable majors to be checked for advisories at install (Step 5.1).
+  Frontend jsPDF/autotable majors checked at install in Step 5.1 (see the Step 5.1 decision).
 
 ## Issues, Blockers & Known Limitations
+- AC-7 on macOS (reported from tanisha's Mac, Python 3.14.7, Step 4.4 zip): 192/193 passed;
+  `test_ac7_training_is_reproducible` differs at one byte (15378) from the Linux-trained model,
+  most likely floating-point differences between platforms. Detection results were unaffected
+  (recall 1.000 on combined_demo). XGBoost there needed libomp, taken from scikit-learn's bundled
+  copy. To be addressed in Step 5.2/5.3 (document "byte-identical on the reference platform").
+- Dev-only advisories (npm audit): vitest 2.1.9 / vite 5 / esbuild <= 0.24.2 (moderate, dev server
+  only, not in the production build). Fixing needs vitest 5 / vite 6+, outside the spec's Vite 5.
 - Resolved (2026-12-19, Step 2.4 fix): pay-out-only background accounts no longer look like
   smurfing originators; see Decisions. Earlier 3 failed attempts (11 features) are in git history
   (commit 053e7c3).
@@ -347,7 +432,8 @@
   community_density and dwell separate them easily (they dominate the TreeSHAP reasons). This proves
   the pipeline on planted patterns, not real-world accuracy. A harder benchmark (mules with
   camouflage background activity) is proposed for later, not built (scope rule R9).
-- Bundle size (Step 4.2): 766 kB minified JS (force-graph + Recharts). Fine for the demo;
+- Bundle size (Step 4.2): 766 kB minified JS (785 kB after Step 5.1; the PDF code is a separate
+  429 kB chunk loaded on first download) (force-graph + Recharts). Fine for the demo;
   code-splitting the drawer/graph is an option for Step 5.2 if load time matters.
 - AC-3 (Step 3.1 measurement): full 5,000-txn upload is 573 ms wall, well inside 1.5 s; only
   base_features (254 ms) is marginally over its 250 ms stage budget (betweenness).
@@ -362,15 +448,16 @@
 ## Environment & Versions
 - Python 3.13.18, Node v22.23.5, npm 10.9.9, git 2.43.0; CPU: Intel Xeon @ 2.30GHz (4 vCPU).
 - fastapi 0.168.3, starlette 1.10.0, pydantic 2.14.4 (core 2.50.5), uvicorn 0.58.0,
-  python-multipart 0.0.36, orjson 3.13.0, networkx 3.7, scipy 1.18.1, scikit-learn 1.10.0,
+  python-multipart 0.0.36, networkx 3.7, scipy 1.18.1, scikit-learn 1.10.0,
   xgboost 3.4.1, pandas 3.1.2, numpy 2.5.5, Faker 40.83.0; dev: pytest 9.2.0, pytest-cov 7.1.0,
   httpx2 2.18.1, ruff 0.17.8.
 
 ## Handoff / Resume Notes
 - Clone, `cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`,
-  then `.venv/bin/pytest -q` should report 193 passed. Frontend: `cd frontend && npm ci && npx vitest run && npm run build`; dev: `npm run dev` with uvicorn on :8000. Retrain with
+  then `.venv/bin/pytest -q` should report 195 passed. Frontend (107 tests): `cd frontend && npm ci && npx vitest run && npm run build`; dev: `npm run dev` with uvicorn on :8000. Retrain with
   `.venv/bin/python -m app.data.train_model` (must reproduce the committed model byte-for-byte).
 
 ## Next Step
-- **Step 5.1:** 1-Click STR PDF Export & Accessibility Polish (waiting
-  for "proceed")
+- Project complete at v1.0.0. Optional, not started (proposals, scope rule R9): real Render/Vercel
+  deploy and cold-start check (needs your accounts); a person timing the AC-8 demo; a harder
+  benchmark with camouflaged mules; persisting analyst feedback beyond the session.

@@ -10,6 +10,7 @@ import { TopBar } from "./components/TopBar";
 import { TriageSidebar } from "./components/TriageSidebar";
 import { describeProblem, formatCount, formatInr, patternLabel } from "./lib/format";
 import { ApiError, api, isAbortError } from "./services/apiClient";
+import { downloadStr } from "./services/strDownload";
 import type {
   AnalysisResult,
   AnalysisSource,
@@ -187,6 +188,19 @@ export default function App() {
   );
   const pickedIds = useMemo(() => new Set(picked), [picked]);
 
+  const onDownloadRing = useCallback(
+    async (ringId: string) => {
+      if (!result) return;
+      try {
+        await downloadStr({ result, ringId, freeze, generatedAt: new Date() });
+        setNotice(null);
+      } catch (err) {
+        setNotice(err instanceof Error ? `Could not create the PDF: ${err.message}` : "Could not create the PDF.");
+      }
+    },
+    [result, freeze],
+  );
+
   const selectedRing = result?.rings.find((r) => r.ring_id === selectedRingId) ?? null;
   const selectedNode = result?.nodes.find((n) => n.id === selectedAccountId) ?? null;
   const ringLabelOf = (ringId: string | null) =>
@@ -198,6 +212,12 @@ export default function App() {
 
   return (
     <div className="flex h-full flex-col bg-canvas text-slate-100">
+      <a
+        href="#investigation"
+        className="sr-only z-30 rounded bg-accent px-3 py-2 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >
+        Skip to investigation
+      </a>
       <TopBar
         presets={presets}
         selectedPresetId={selectedPresetId}
@@ -225,7 +245,7 @@ export default function App() {
             </div>
             <button
               type="button"
-              className="text-red-200 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-300"
+              className="text-red-200 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
               aria-label="Dismiss error"
               onClick={() => setBanner(null)}
             >
@@ -244,9 +264,15 @@ export default function App() {
           selectedAccountId={selectedAccountId}
           onSelectRing={onSelectRing}
           onSelectAccount={setSelectedAccountId}
+          onDownloadRing={(id) => void onDownloadRing(id)}
         />
 
-        <main className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3" aria-label="Investigation">
+        <main
+          id="investigation"
+          tabIndex={-1}
+          className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 focus:outline-none"
+          aria-label="Investigation"
+        >
           {!result && !loading ? (
             <p className="text-sm text-slate-400">Choose a dataset or upload a CSV to start an investigation.</p>
           ) : result ? (
@@ -298,7 +324,7 @@ export default function App() {
               </div>
             </>
           ) : (
-            <div className="h-full animate-pulse rounded border border-border bg-panel" data-testid="graph-skeleton" />
+            <div className="h-full motion-safe:animate-pulse rounded border border-border bg-panel" data-testid="graph-skeleton" />
           )}
         </main>
       </div>

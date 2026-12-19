@@ -76,7 +76,7 @@ export const TopBar = memo(function TopBar({
           <span>Dataset</span>
           <select
             aria-label="Preset dataset"
-            className="rounded border border-border bg-canvas px-2 py-1.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-accent"
+            className="rounded border border-border bg-canvas px-2 py-1.5 text-sm text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             value={selectedPresetId ?? ""}
             disabled={loading || presets.length === 0}
             onChange={(e) => e.target.value && onSelectPreset(e.target.value)}
@@ -101,7 +101,7 @@ export const TopBar = memo(function TopBar({
         />
         <button
           type="button"
-          className="rounded bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:opacity-50"
+          className="rounded bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-50"
           disabled={loading}
           onClick={() => fileInput.current?.click()}
         >
@@ -109,7 +109,7 @@ export const TopBar = memo(function TopBar({
         </button>
         <button
           type="button"
-          className="rounded border border-border px-3 py-1.5 text-sm text-slate-200 hover:bg-canvas focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50"
+          className="rounded border border-border px-3 py-1.5 text-sm text-slate-200 hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
           disabled={loading || !canRefresh}
           onClick={onRefresh}
         >
@@ -130,14 +130,14 @@ export const TopBar = memo(function TopBar({
                 <dd className="text-xl font-semibold text-white" data-testid={`kpi-${k.label}`}>
                   {k.value}
                 </dd>
-                <dd className="text-xs text-slate-500">{k.hint}</dd>
+                <dd className="text-xs text-slate-400">{k.hint}</dd>
               </div>
             ))
           : Array.from({ length: 4 }, (_, i) => (
               <div
                 key={i}
                 data-testid="kpi-skeleton"
-                className="h-[72px] animate-pulse rounded border border-border bg-canvas"
+                className="h-[72px] motion-safe:animate-pulse rounded border border-border bg-canvas"
               />
             ))}
       </dl>

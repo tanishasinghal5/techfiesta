@@ -13,6 +13,8 @@ export interface TriageSidebarProps {
   selectedAccountId: string | null;
   onSelectRing: (ringId: string) => void;
   onSelectAccount: (accountId: string) => void;
+  /** Download the STR PDF for a ring. */
+  onDownloadRing: (ringId: string) => void;
 }
 
 const TIER_CLASS: Record<RiskTier, string> = {
@@ -35,7 +37,7 @@ function Skeleton() {
   return (
     <ul className="space-y-2 p-3" aria-hidden="true">
       {Array.from({ length: 6 }, (_, i) => (
-        <li key={i} data-testid="list-skeleton" className="h-14 animate-pulse rounded bg-canvas" />
+        <li key={i} data-testid="list-skeleton" className="h-14 motion-safe:animate-pulse rounded bg-canvas" />
       ))}
     </ul>
   );
@@ -53,6 +55,7 @@ export const TriageSidebar = memo(function TriageSidebar({
   selectedAccountId,
   onSelectRing,
   onSelectAccount,
+  onDownloadRing,
 }: TriageSidebarProps) {
   const [tab, setTab] = useState<TriageTab>("rings");
   const sortedRings = useMemo(() => sortRingsByRisk(rings), [rings]);
@@ -85,11 +88,11 @@ export const TriageSidebar = memo(function TriageSidebar({
             tabIndex={tab === t.id ? 0 : -1}
             onKeyDown={onTabKey}
             onClick={() => setTab(t.id)}
-            className={`flex-1 whitespace-nowrap px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent ${
+            className={`flex-1 whitespace-nowrap px-3 py-2.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
               tab === t.id ? "border-b-2 border-accent text-white" : "text-slate-400 hover:text-slate-200"
             }`}
           >
-            {t.label} <span className="ml-1 text-xs text-slate-500">{loading ? "" : t.count}</span>
+            {t.label} <span className="ml-1 text-xs text-slate-400">{loading ? "" : t.count}</span>
           </button>
         ))}
       </div>
@@ -108,18 +111,19 @@ export const TriageSidebar = memo(function TriageSidebar({
           ) : (
             <ul className="divide-y divide-border" data-testid="ring-list">
               {sortedRings.map((r) => (
-                <li key={r.ring_id}>
+                <li key={r.ring_id} className="flex items-stretch">
                   <button
                     type="button"
                     onClick={() => onSelectRing(r.ring_id)}
                     aria-pressed={selectedRingId === r.ring_id}
-                    className={`w-full px-3 py-2.5 text-left hover:bg-canvas focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent ${
+                    className={`min-w-0 flex-1 px-3 py-2.5 text-left hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
                       selectedRingId === r.ring_id ? "bg-canvas" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-white">{r.label}</span>
-                      <span className="text-sm font-semibold text-red-300" title="Average risk score">
+                      <span className="text-sm font-semibold text-red-300">
+                        <span className="text-xs font-normal text-slate-400">avg risk </span>
                         {formatScore(r.avg_risk_score)}
                       </span>
                     </div>
@@ -127,6 +131,15 @@ export const TriageSidebar = memo(function TriageSidebar({
                       {patternLabel(r.pattern_type)} · {r.account_ids.length} accounts ·{" "}
                       {formatInr(r.total_volume)}
                     </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDownloadRing(r.ring_id)}
+                    aria-label={`Download STR PDF for ${r.label}`}
+                    title="Download STR PDF"
+                    className="shrink-0 border-l border-border px-2.5 text-xs font-medium text-slate-300 hover:bg-canvas hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                  >
+                    PDF
                   </button>
                 </li>
               ))}
@@ -142,7 +155,7 @@ export const TriageSidebar = memo(function TriageSidebar({
                   type="button"
                   onClick={() => onSelectAccount(n.id)}
                   aria-pressed={selectedAccountId === n.id}
-                  className={`w-full px-3 py-2 text-left hover:bg-canvas focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent ${
+                  className={`w-full px-3 py-2 text-left hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
                     selectedAccountId === n.id ? "bg-canvas" : ""
                   }`}
                 >

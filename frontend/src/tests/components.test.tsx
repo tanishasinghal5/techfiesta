@@ -412,9 +412,10 @@ describe("Analyst feedback", () => {
     // Ring averages are recomputed from member scores and the sidebar re-sorts:
     // Ring B = (62.1 + 20 + 41) / 3 = 41; Ring A's fixture lists 2 members with no node (score 0) -> 29.
     await user.click(screen.getByRole("tab", { name: /Fraud Rings/ }));
-    const ringRows = within(screen.getByTestId("ring-list")).getAllByRole("button");
-    expect(ringRows[0]).toHaveTextContent("Ring B41");
-    expect(ringRows[1]).toHaveTextContent("Ring A29");
+    const ringRows = within(screen.getByTestId("ring-list")).getAllByRole("button", { pressed: false });
+    expect(ringRows).toHaveLength(2);
+    expect(ringRows[0]).toHaveTextContent("Ring Bavg risk 41");
+    expect(ringRows[1]).toHaveTextContent("Ring Aavg risk 29");
     // Undo posts the opposite verdict, which removes the pin.
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Undo" }));
     await waitFor(() => expect(within(screen.getByRole("dialog")).getByTestId("analyst-status")).toHaveTextContent("Unreviewed"));
@@ -436,5 +437,22 @@ describe("Analyst feedback", () => {
     expect(within(dialog).getByTestId("analyst-status")).toHaveTextContent("Unreviewed");
     expect(within(dialog).getByRole("button", { name: "Confirm fraud" })).toBeEnabled();
     expect(screen.getByTestId("kpi-Flagged accounts")).toHaveTextContent("4");
+  });
+
+  it("keeps keyboard focus in the drawer after a verdict, so Escape still closes it", async () => {
+    const base = makeResult();
+    const { user } = await renderApp({
+      "/api/analyze": () => jsonResponse(base),
+      "/feedback": () =>
+        jsonResponse(feedbackResponse(base, { id: "origin@upi", risk_score: 20, risk_tier: "LOW", analyst_status: "FALSE_POSITIVE" }, 3)),
+    });
+    await user.click(screen.getByRole("tab", { name: /Flagged Accounts/ }));
+    await user.click(within(screen.getByTestId("account-list")).getByRole("button", { name: /origin@upi/ }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Mark false positive" }));
+    const undo = await within(dialog).findByRole("button", { name: "Undo" });
+    await waitFor(() => expect(undo).toHaveFocus());
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

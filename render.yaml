@@ -1,0 +1,20 @@
+# Render Blueprint for the MuleTrace AI API (free web service).
+# Render dashboard -> New -> Blueprint -> pick this repository. Then set ALLOWED_ORIGINS to the
+# Vercel URL of the frontend (comma-separated, no '*').
+services:
+  - type: web
+    name: muletrace-ai-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13"
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: LOG_LEVEL
+        value: INFO
