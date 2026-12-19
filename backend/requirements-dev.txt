@@ -1,0 +1,6 @@
+# Development and test dependencies
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+httpx2==2.18.1  # successor of httpx; starlette 1.x deprecates httpx in TestClient
+ruff==0.17.8

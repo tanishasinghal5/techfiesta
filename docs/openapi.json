@@ -1,0 +1,1487 @@
+{
+  "components": {
+    "schemas": {
+      "AnalysisResult": {
+        "additionalProperties": false,
+        "description": "Body of POST /api/analyze and POST /api/upload.",
+        "properties": {
+          "device_links": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceLinkOut"
+            },
+            "title": "Device Links",
+            "type": "array"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/Edge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "rings": {
+            "items": {
+              "$ref": "#/components/schemas/RingOut"
+            },
+            "title": "Rings",
+            "type": "array"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          }
+        },
+        "required": [
+          "session_id",
+          "summary",
+          "nodes",
+          "edges",
+          "device_links",
+          "rings"
+        ],
+        "title": "AnalysisResult",
+        "type": "object"
+      },
+      "AnalystStatus": {
+        "enum": [
+          "UNREVIEWED",
+          "CONFIRMED_FRAUD",
+          "FALSE_POSITIVE"
+        ],
+        "title": "AnalystStatus",
+        "type": "string"
+      },
+      "AnalyzeRequest": {
+        "additionalProperties": false,
+        "description": "POST /api/analyze. Exactly one of ``preset_id`` or ``session_id``.",
+        "properties": {
+          "preset_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset Id"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "thresholds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThresholdsIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "AnalyzeRequest",
+        "type": "object"
+      },
+      "Body_upload_api_upload_post": {
+        "properties": {
+          "dwell_threshold_mins": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dwell Threshold Mins"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Transaction CSV (8 columns)",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "pass_through_threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pass Through Threshold"
+          },
+          "risk_threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Threshold"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_api_upload_post",
+        "type": "object"
+      },
+      "DeviceLinkOut": {
+        "additionalProperties": false,
+        "properties": {
+          "shared_type": {
+            "$ref": "#/components/schemas/SharedType"
+          },
+          "shared_value": {
+            "title": "Shared Value",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "shared_type",
+          "shared_value"
+        ],
+        "title": "DeviceLinkOut",
+        "type": "object"
+      },
+      "Edge": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "edge_type": {
+            "$ref": "#/components/schemas/EdgeType"
+          },
+          "epoch": {
+            "title": "Epoch",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_suspicious": {
+            "title": "Is Suspicious",
+            "type": "boolean"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "timestamp": {
+            "title": "Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "target",
+          "amount",
+          "timestamp",
+          "epoch",
+          "channel",
+          "edge_type",
+          "is_suspicious"
+        ],
+        "title": "Edge",
+        "type": "object"
+      },
+      "EdgeType": {
+        "description": "CYCLE: on a detected cycle (k >= 3). RING: both ends in the same ring. TRANSFER: other.",
+        "enum": [
+          "CYCLE",
+          "RING",
+          "TRANSFER"
+        ],
+        "title": "EdgeType",
+        "type": "string"
+      },
+      "ErrorBody": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "items": {},
+            "title": "Details",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "ErrorEnvelope": {
+        "additionalProperties": false,
+        "description": "Every non-2xx response (documented in OpenAPI for the error status codes).",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorEnvelope",
+        "type": "object"
+      },
+      "FeedbackRequest": {
+        "additionalProperties": false,
+        "description": "POST /api/sessions/{sid}/feedback.",
+        "properties": {
+          "account_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Account Id",
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          }
+        },
+        "required": [
+          "account_id",
+          "verdict"
+        ],
+        "title": "FeedbackRequest",
+        "type": "object"
+      },
+      "FeedbackResponse": {
+        "additionalProperties": false,
+        "description": "Only the nodes that changed, plus the refreshed summary (the client patches its state).",
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          },
+          "updated_nodes": {
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            },
+            "title": "Updated Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "updated_nodes",
+          "summary"
+        ],
+        "title": "FeedbackResponse",
+        "type": "object"
+      },
+      "FreezeRequest": {
+        "additionalProperties": false,
+        "description": "POST /api/sessions/{sid}/simulate-freeze. Exactly one of ``account_ids`` or ``auto_k``.",
+        "properties": {
+          "account_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Ids"
+          },
+          "auto_k": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto K"
+          }
+        },
+        "title": "FreezeRequest",
+        "type": "object"
+      },
+      "FreezeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "blocked_volume": {
+            "minimum": 0.0,
+            "title": "Blocked Volume",
+            "type": "number"
+          },
+          "flow_blocked_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Flow Blocked Pct",
+            "type": "number"
+          },
+          "frozen_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Frozen Ids",
+            "type": "array"
+          },
+          "per_ring": {
+            "items": {
+              "$ref": "#/components/schemas/RingFreezeOut"
+            },
+            "title": "Per Ring",
+            "type": "array"
+          },
+          "severed_edge_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Severed Edge Ids",
+            "type": "array"
+          },
+          "starved_edge_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Starved Edge Ids",
+            "type": "array"
+          },
+          "total_volume": {
+            "minimum": 0.0,
+            "title": "Total Volume",
+            "type": "number"
+          }
+        },
+        "required": [
+          "frozen_ids",
+          "flow_blocked_pct",
+          "blocked_volume",
+          "total_volume",
+          "severed_edge_ids",
+          "starved_edge_ids",
+          "per_ring"
+        ],
+        "title": "FreezeResponse",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "description": "Body of GET /api/health (Section 2.6).",
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "uptime_s": {
+            "title": "Uptime S",
+            "type": "number"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "uptime_s"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "Metrics": {
+        "additionalProperties": false,
+        "properties": {
+          "avg_dwell_mins": {
+            "minimum": 0.0,
+            "title": "Avg Dwell Mins",
+            "type": "number"
+          },
+          "betweenness": {
+            "minimum": 0.0,
+            "title": "Betweenness",
+            "type": "number"
+          },
+          "community_density": {
+            "minimum": 0.0,
+            "title": "Community Density",
+            "type": "number"
+          },
+          "cycle_count": {
+            "minimum": 0.0,
+            "title": "Cycle Count",
+            "type": "number"
+          },
+          "downstream_relay_ratio": {
+            "minimum": 0.0,
+            "title": "Downstream Relay Ratio",
+            "type": "number"
+          },
+          "fan_ratio": {
+            "minimum": 0.0,
+            "title": "Fan Ratio",
+            "type": "number"
+          },
+          "in_degree": {
+            "minimum": 0.0,
+            "title": "In Degree",
+            "type": "number"
+          },
+          "isolation_anomaly_score": {
+            "minimum": 0.0,
+            "title": "Isolation Anomaly Score",
+            "type": "number"
+          },
+          "max_chain_depth": {
+            "minimum": 0.0,
+            "title": "Max Chain Depth",
+            "type": "number"
+          },
+          "out_degree": {
+            "minimum": 0.0,
+            "title": "Out Degree",
+            "type": "number"
+          },
+          "pagerank": {
+            "minimum": 0.0,
+            "title": "Pagerank",
+            "type": "number"
+          },
+          "pass_through_ratio": {
+            "minimum": 0.0,
+            "title": "Pass Through Ratio",
+            "type": "number"
+          },
+          "propagated_risk": {
+            "minimum": 0.0,
+            "title": "Propagated Risk",
+            "type": "number"
+          },
+          "shared_device_cluster": {
+            "minimum": 0.0,
+            "title": "Shared Device Cluster",
+            "type": "number"
+          }
+        },
+        "required": [
+          "in_degree",
+          "out_degree",
+          "fan_ratio",
+          "avg_dwell_mins",
+          "pass_through_ratio",
+          "pagerank",
+          "betweenness",
+          "shared_device_cluster",
+          "cycle_count",
+          "max_chain_depth",
+          "community_density",
+          "propagated_risk",
+          "isolation_anomaly_score",
+          "downstream_relay_ratio"
+        ],
+        "title": "Metrics",
+        "type": "object"
+      },
+      "Node": {
+        "additionalProperties": false,
+        "properties": {
+          "analyst_status": {
+            "$ref": "#/components/schemas/AnalystStatus"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_choke_point": {
+            "title": "Is Choke Point",
+            "type": "boolean"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "ring_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ring Id"
+          },
+          "risk_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "risk_tier": {
+            "$ref": "#/components/schemas/RiskTier"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "shap_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/ShapReason"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Shap Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "risk_score",
+          "risk_tier",
+          "ring_id",
+          "role",
+          "is_choke_point",
+          "analyst_status",
+          "metrics",
+          "shap_reasons"
+        ],
+        "title": "Node",
+        "type": "object"
+      },
+      "PatternType": {
+        "enum": [
+          "SMURFING",
+          "CIRCULAR_LAYERING",
+          "SHARED_DEVICE_SYNDICATE",
+          "MIXED"
+        ],
+        "title": "PatternType",
+        "type": "string"
+      },
+      "PresetInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "transaction_count": {
+            "title": "Transaction Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "transaction_count"
+        ],
+        "title": "PresetInfo",
+        "type": "object"
+      },
+      "RingFreezeOut": {
+        "additionalProperties": false,
+        "properties": {
+          "blocked_volume": {
+            "minimum": 0.0,
+            "title": "Blocked Volume",
+            "type": "number"
+          },
+          "flow_blocked_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Flow Blocked Pct",
+            "type": "number"
+          },
+          "frozen_member_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Frozen Member Ids",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "ring_id": {
+            "title": "Ring Id",
+            "type": "string"
+          },
+          "total_volume": {
+            "minimum": 0.0,
+            "title": "Total Volume",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ring_id",
+          "label",
+          "frozen_member_ids",
+          "flow_blocked_pct",
+          "blocked_volume",
+          "total_volume"
+        ],
+        "title": "RingFreezeOut",
+        "type": "object"
+      },
+      "RingOut": {
+        "additionalProperties": false,
+        "properties": {
+          "account_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Account Ids",
+            "type": "array"
+          },
+          "avg_risk_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Avg Risk Score",
+            "type": "number"
+          },
+          "choke_point_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Choke Point Ids",
+            "type": "array"
+          },
+          "cycle_paths": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Cycle Paths",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pattern_type": {
+            "$ref": "#/components/schemas/PatternType"
+          },
+          "ring_id": {
+            "title": "Ring Id",
+            "type": "string"
+          },
+          "total_volume": {
+            "minimum": 0.0,
+            "title": "Total Volume",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ring_id",
+          "label",
+          "pattern_type",
+          "account_ids",
+          "choke_point_ids",
+          "avg_risk_score",
+          "total_volume",
+          "cycle_paths"
+        ],
+        "title": "RingOut",
+        "type": "object"
+      },
+      "RiskTier": {
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "title": "RiskTier",
+        "type": "string"
+      },
+      "Role": {
+        "enum": [
+          "ORIGINATOR",
+          "MULE",
+          "CASH_OUT",
+          "BRIDGE",
+          "NORMAL"
+        ],
+        "title": "Role",
+        "type": "string"
+      },
+      "ShapReason": {
+        "additionalProperties": false,
+        "properties": {
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "impact": {
+            "title": "Impact",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature",
+          "impact",
+          "label"
+        ],
+        "title": "ShapReason",
+        "type": "object"
+      },
+      "SharedType": {
+        "enum": [
+          "DEVICE",
+          "IP"
+        ],
+        "title": "SharedType",
+        "type": "string"
+      },
+      "Summary": {
+        "additionalProperties": false,
+        "properties": {
+          "detected_cycles": {
+            "title": "Detected Cycles",
+            "type": "integer"
+          },
+          "detected_rings": {
+            "title": "Detected Rings",
+            "type": "integer"
+          },
+          "flagged_accounts": {
+            "title": "Flagged Accounts",
+            "type": "integer"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "processing_time_ms": {
+            "minimum": 0.0,
+            "title": "Processing Time Ms",
+            "type": "number"
+          },
+          "stage_timings_ms": {
+            "additionalProperties": {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "title": "Stage Timings Ms",
+            "type": "object"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/ThresholdsOut"
+          },
+          "time_bounds": {
+            "$ref": "#/components/schemas/TimeBounds"
+          },
+          "total_accounts": {
+            "title": "Total Accounts",
+            "type": "integer"
+          },
+          "total_tainted_volume": {
+            "minimum": 0.0,
+            "title": "Total Tainted Volume",
+            "type": "number"
+          },
+          "total_transactions": {
+            "title": "Total Transactions",
+            "type": "integer"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "total_transactions",
+          "total_accounts",
+          "flagged_accounts",
+          "detected_rings",
+          "detected_cycles",
+          "total_tainted_volume",
+          "processing_time_ms",
+          "stage_timings_ms",
+          "time_bounds",
+          "thresholds",
+          "warnings",
+          "model_version"
+        ],
+        "title": "Summary",
+        "type": "object"
+      },
+      "ThresholdsIn": {
+        "additionalProperties": false,
+        "description": "Optional threshold overrides; omitted fields keep the current (or default) value.",
+        "properties": {
+          "dwell_threshold_mins": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dwell Threshold Mins"
+          },
+          "pass_through_threshold": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pass Through Threshold"
+          },
+          "risk_threshold": {
+            "anyOf": [
+              {
+                "maximum": 95.0,
+                "minimum": 40.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Threshold"
+          }
+        },
+        "title": "ThresholdsIn",
+        "type": "object"
+      },
+      "ThresholdsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "dwell_threshold_mins": {
+            "title": "Dwell Threshold Mins",
+            "type": "number"
+          },
+          "pass_through_threshold": {
+            "title": "Pass Through Threshold",
+            "type": "number"
+          },
+          "risk_threshold": {
+            "title": "Risk Threshold",
+            "type": "number"
+          }
+        },
+        "required": [
+          "risk_threshold",
+          "dwell_threshold_mins",
+          "pass_through_threshold"
+        ],
+        "title": "ThresholdsOut",
+        "type": "object"
+      },
+      "TimeBounds": {
+        "additionalProperties": false,
+        "properties": {
+          "max_epoch": {
+            "title": "Max Epoch",
+            "type": "integer"
+          },
+          "min_epoch": {
+            "title": "Min Epoch",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "min_epoch",
+          "max_epoch"
+        ],
+        "title": "TimeBounds",
+        "type": "object"
+      },
+      "TrailOut": {
+        "additionalProperties": false,
+        "description": "One chronological path in money-flow order: ``accounts`` has ``depth + 1`` entries.",
+        "properties": {
+          "accounts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "amounts": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Amounts",
+            "type": "array"
+          },
+          "depth": {
+            "title": "Depth",
+            "type": "integer"
+          },
+          "epochs": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Epochs",
+            "type": "array"
+          },
+          "transaction_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Transaction Ids",
+            "type": "array"
+          },
+          "volume": {
+            "minimum": 0.0,
+            "title": "Volume",
+            "type": "number"
+          }
+        },
+        "required": [
+          "accounts",
+          "transaction_ids",
+          "epochs",
+          "amounts",
+          "depth",
+          "volume"
+        ],
+        "title": "TrailOut",
+        "type": "object"
+      },
+      "TrailResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "downstream": {
+            "items": {
+              "$ref": "#/components/schemas/TrailOut"
+            },
+            "title": "Downstream",
+            "type": "array"
+          },
+          "upstream": {
+            "items": {
+              "$ref": "#/components/schemas/TrailOut"
+            },
+            "title": "Upstream",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account_id",
+          "upstream",
+          "downstream"
+        ],
+        "title": "TrailResponse",
+        "type": "object"
+      },
+      "Verdict": {
+        "enum": [
+          "CONFIRMED_FRAUD",
+          "FALSE_POSITIVE"
+        ],
+        "title": "Verdict",
+        "type": "string"
+      }
+    }
+  },
+  "info": {
+    "title": "MuleTrace AI",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/analyze": {
+      "post": {
+        "description": "Analyse a preset, or re-score an existing session with new thresholds (no rebuild).",
+        "operationId": "analyze_api_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Analyze",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/presets": {
+      "get": {
+        "description": "The 4 bundled demo datasets.",
+        "operationId": "get_presets_api_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PresetInfo"
+                  },
+                  "title": "Response Get Presets Api Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Presets",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/feedback": {
+      "post": {
+        "description": "Pin an analyst verdict (or reverse it with the opposite verdict) and re-score the session.",
+        "operationId": "feedback_api_sessions__session_id__feedback_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Feedback",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/nodes/{account_id}/trail": {
+      "get": {
+        "description": "Chronological upstream and downstream money trails (<= 25 each, 48 h window).",
+        "operationId": "get_trail_api_sessions__session_id__nodes__account_id__trail_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Account Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_depth",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "maximum": 5,
+              "minimum": 1,
+              "title": "Max Depth",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Trail",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/simulate-freeze": {
+      "post": {
+        "description": "Share of each ring's flow blocked by freezing 1-5 accounts (or the best ``auto_k``).",
+        "operationId": "simulate_freeze_api_sessions__session_id__simulate_freeze_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FreezeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreezeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Simulate Freeze",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/upload": {
+      "post": {
+        "description": "Validate and analyse an uploaded CSV. 413 over the size cap, 422 for an invalid file.",
+        "operationId": "upload_api_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_api_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Upload",
+        "tags": [
+          "analysis"
+        ]
+      }
+    }
+  }
+}
