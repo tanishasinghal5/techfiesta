@@ -32,6 +32,10 @@ class SessionState:
     warnings: tuple[str, ...] = ()
     feedback: dict[str, str] = field(default_factory=dict)
     base_timings_ms: dict[str, float] = field(default_factory=dict)
+    # Preset id when the session came from a bundled dataset (enables labelled evaluation).
+    source_id: str | None = None
+    # Data-quality counts from the CSV loader (rows received, kept, dropped by reason).
+    quality: dict[str, int] = field(default_factory=dict)
 
 
 class SessionStore:

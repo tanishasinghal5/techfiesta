@@ -41,6 +41,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Model Info
+         * @description Model card: version, features, importances, held-out metrics and method parameters.
+         */
+        get: operations["get_model_info_api_model_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/presets": {
         parameters: {
             query?: never;
@@ -53,6 +73,46 @@ export interface paths {
          * @description The 4 bundled demo datasets.
          */
         get: operations["get_presets_api_presets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Account
+         * @description Base vs propagated score and upstream / downstream neighbours with amounts and dwell.
+         */
+        get: operations["get_account_api_sessions__session_id__accounts__account_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/evaluation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Evaluation
+         * @description Precision / recall / F1 and confusion matrix against generator labels (presets only).
+         */
+        get: operations["get_evaluation_api_sessions__session_id__evaluation_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -93,6 +153,46 @@ export interface paths {
          * @description Chronological upstream and downstream money trails (<= 25 each, 48 h window).
          */
         get: operations["get_trail_api_sessions__session_id__nodes__account_id__trail_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/paths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Paths
+         * @description Time-consistent multi-hop paths from ``source`` to ``target`` (or to a role).
+         */
+        get: operations["get_paths_api_sessions__session_id__paths_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/propagation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Propagation
+         * @description Hop-by-hop taint flow from originators, plus the KPI tainted volume for reconciliation.
+         */
+        get: operations["get_propagation_api_sessions__session_id__propagation_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -146,6 +246,34 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AccountDetail
+         * @description GET /api/sessions/{sid}/accounts/{account_id}.
+         */
+        AccountDetail: {
+            /** Account Id */
+            account_id: string;
+            /** Base Score */
+            base_score: number;
+            /** Downstream */
+            downstream: components["schemas"]["NeighbourOut"][];
+            /** Inbound Count */
+            inbound_count: number;
+            /** Inbound Total */
+            inbound_total: number;
+            /** Outbound Count */
+            outbound_count: number;
+            /** Outbound Total */
+            outbound_total: number;
+            /** Propagated Risk */
+            propagated_risk: number;
+            /** Propagation Weight */
+            propagation_weight: number;
+            /** Risk Score */
+            risk_score: number;
+            /** Upstream */
+            upstream: components["schemas"]["NeighbourOut"][];
+        };
+        /**
          * AnalysisResult
          * @description Body of POST /api/analyze and POST /api/upload.
          */
@@ -192,6 +320,22 @@ export interface components {
             pass_through_threshold?: number | null;
             /** Risk Threshold */
             risk_threshold?: number | null;
+        };
+        /**
+         * DataQuality
+         * @description Row counts from CSV validation: what arrived, what was kept, and why rows were dropped.
+         */
+        DataQuality: {
+            /** Duplicates Dropped */
+            duplicates_dropped: number;
+            /** Rows Kept */
+            rows_kept: number;
+            /** Rows Received */
+            rows_received: number;
+            /** Self Transfers Dropped */
+            self_transfers_dropped: number;
+            /** Unknown Channel Remapped */
+            unknown_channel_remapped: number;
         };
         /** DeviceLinkOut */
         DeviceLinkOut: {
@@ -244,6 +388,29 @@ export interface components {
          */
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
+        };
+        /**
+         * EvaluationOut
+         * @description GET /api/sessions/{sid}/evaluation: metrics against generator labels, when present.
+         */
+        EvaluationOut: {
+            /** Labelled */
+            labelled: boolean;
+            /** Metrics */
+            metrics: {
+                [key: string]: number | null;
+            } | null;
+            /** Reason */
+            reason: string;
+            /** Source Id */
+            source_id: string | null;
+        };
+        /** FeatureImportance */
+        FeatureImportance: {
+            /** Feature */
+            feature: string;
+            /** Importance */
+            importance: number;
         };
         /**
          * FeedbackRequest
@@ -333,9 +500,78 @@ export interface components {
             /** Shared Device Cluster */
             shared_device_cluster: number;
         };
+        /**
+         * ModelInfo
+         * @description GET /api/model.
+         */
+        ModelInfo: {
+            /** Algorithm */
+            algorithm: string;
+            /** Feature Importances */
+            feature_importances: components["schemas"]["FeatureImportance"][];
+            /** Feature Order */
+            feature_order: string[];
+            /** Held Out Metrics */
+            held_out_metrics: {
+                [key: string]: {
+                    [key: string]: number | null;
+                };
+            };
+            /** Held Out Seeds */
+            held_out_seeds: number[];
+            /** Importance Type */
+            importance_type: string;
+            /** Label Source */
+            label_source: string;
+            /** Methods */
+            methods: {
+                [key: string]: {
+                    [key: string]: number | string;
+                };
+            };
+            /** Model Version */
+            model_version: string;
+            /** Note */
+            note: string;
+            /** Score Weights */
+            score_weights: {
+                [key: string]: number;
+            };
+            /** Training Corpus */
+            training_corpus: {
+                [key: string]: number;
+            };
+            /** Training Data */
+            training_data: string;
+            /** Training Seeds */
+            training_seeds: number[];
+        };
+        /** NeighbourOut */
+        NeighbourOut: {
+            /** Account Id */
+            account_id: string;
+            /** Amount */
+            amount: number;
+            /** Count */
+            count: number;
+            /** First Seen */
+            first_seen: string;
+            /** Last Seen */
+            last_seen: string;
+            /** Median Dwell Mins */
+            median_dwell_mins: number | null;
+            /** Ring Id */
+            ring_id: string | null;
+            /** Risk Score */
+            risk_score: number;
+            risk_tier: components["schemas"]["RiskTier"];
+            role: components["schemas"]["Role"];
+        };
         /** Node */
         Node: {
             analyst_status: components["schemas"]["AnalystStatus"];
+            /** Base Score */
+            base_score: number;
             /** Id */
             id: string;
             /** Is Choke Point */
@@ -349,6 +585,58 @@ export interface components {
             role: components["schemas"]["Role"];
             /** Shap Reasons */
             shap_reasons: components["schemas"]["ShapReason"][];
+        };
+        /** PathHop */
+        PathHop: {
+            /** Amount */
+            amount: number;
+            /** Delta Secs */
+            delta_secs: number;
+            /** Retained Pct */
+            retained_pct: number;
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /** Timestamp */
+            timestamp: string;
+            /** Transaction Id */
+            transaction_id: string;
+        };
+        /** PathOut */
+        PathOut: {
+            /** Accounts */
+            accounts: string[];
+            /** Elapsed Secs */
+            elapsed_secs: number;
+            /** End Amount */
+            end_amount: number;
+            /** Hop Count */
+            hop_count: number;
+            /** Hops */
+            hops: components["schemas"]["PathHop"][];
+            /** Retained Pct */
+            retained_pct: number;
+            /** Start Amount */
+            start_amount: number;
+        };
+        /**
+         * PathsResponse
+         * @description GET /api/sessions/{sid}/paths.
+         */
+        PathsResponse: {
+            /** Max Hops */
+            max_hops: number;
+            /** Paths */
+            paths: components["schemas"]["PathOut"][];
+            /** Source */
+            source: string;
+            /** Targets */
+            targets: string[];
+            /** Total Found */
+            total_found: number;
+            /** Truncated */
+            truncated: boolean;
         };
         /**
          * PatternType
@@ -409,6 +697,17 @@ export interface components {
          * @enum {string}
          */
         Role: "ORIGINATOR" | "MULE" | "CASH_OUT" | "BRIDGE" | "NORMAL";
+        /** ScorePropagationParams */
+        ScorePropagationParams: {
+            /** Decay */
+            decay: number;
+            /** Max Hops */
+            max_hops: number;
+            /** Seed Threshold */
+            seed_threshold: number;
+            /** Weight */
+            weight: number;
+        };
         /** ShapReason */
         ShapReason: {
             /** Feature */
@@ -425,6 +724,7 @@ export interface components {
         SharedType: "DEVICE" | "IP";
         /** Summary */
         Summary: {
+            data_quality: components["schemas"]["DataQuality"];
             /** Detected Cycles */
             detected_cycles: number;
             /** Detected Rings */
@@ -435,6 +735,8 @@ export interface components {
             model_version: string;
             /** Processing Time Ms */
             processing_time_ms: number;
+            /** Source Id */
+            source_id?: string | null;
             /** Stage Timings Ms */
             stage_timings_ms: {
                 [key: string]: number;
@@ -449,6 +751,63 @@ export interface components {
             total_transactions: number;
             /** Warnings */
             warnings: string[];
+        };
+        /** TaintColumn */
+        TaintColumn: {
+            /** Accounts */
+            accounts: number;
+            /** Hop */
+            hop: number;
+            /** Taint */
+            taint: number;
+        };
+        /**
+         * TaintFlowResponse
+         * @description GET /api/sessions/{sid}/propagation.
+         */
+        TaintFlowResponse: {
+            /** Columns */
+            columns: components["schemas"]["TaintColumn"][];
+            /** Decay */
+            decay: number;
+            /** Kpi Tainted Volume */
+            kpi_tainted_volume: number;
+            /** Max Hops */
+            max_hops: number;
+            /** Ring Id */
+            ring_id: string | null;
+            /** Rows */
+            rows: components["schemas"]["TaintRow"][];
+            score_propagation: components["schemas"]["ScorePropagationParams"];
+            /** Seed Rule */
+            seed_rule: string;
+            /** Seeds */
+            seeds: string[];
+            /** Total Decayed Taint */
+            total_decayed_taint: number;
+            /** Total Rows */
+            total_rows: number;
+        };
+        /** TaintRow */
+        TaintRow: {
+            /** Account Id */
+            account_id: string;
+            /** Base Score */
+            base_score: number;
+            /** Delta */
+            delta: number;
+            /** Hops From Originator */
+            hops_from_originator: number;
+            /** In Scope */
+            in_scope: boolean;
+            /** Inbound Taint */
+            inbound_taint: number;
+            /** Propagated Score */
+            propagated_score: number;
+            risk_tier: components["schemas"]["RiskTier"];
+            role: components["schemas"]["Role"];
+            /** Taint Share */
+            taint_share: number;
         };
         /**
          * ThresholdsIn
@@ -590,6 +949,26 @@ export interface operations {
             };
         };
     };
+    get_model_info_api_model_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelInfo"];
+                };
+            };
+        };
+    };
     get_presets_api_presets_get: {
         parameters: {
             query?: never;
@@ -606,6 +985,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PresetInfo"][];
+                };
+            };
+        };
+    };
+    get_account_api_sessions__session_id__accounts__account_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDetail"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_evaluation_api_sessions__session_id__evaluation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationOut"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -684,6 +1162,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrailResponse"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_paths_api_sessions__session_id__paths_get: {
+        parameters: {
+            query: {
+                source: string;
+                target?: string | null;
+                target_role?: components["schemas"]["Role"] | null;
+                max_hops?: number;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathsResponse"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_propagation_api_sessions__session_id__propagation_get: {
+        parameters: {
+            query?: {
+                ring_id?: string | null;
+                decay?: number;
+                max_hops?: number;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaintFlowResponse"];
                 };
             };
             /** @description Unknown preset or session */

@@ -1,0 +1,79 @@
+{
+  "generated_at": "2026-12-19T16:17:00Z",
+  "seed": 7777,
+  "runs_per_size": 3,
+  "machine": "x86_64 \u00b7 4 vCPU \u00b7 Python 3.13.18",
+  "max_rows_limit": 50000,
+  "max_measured_transactions": 50000,
+  "sizes": [
+    {
+      "transactions": 5000,
+      "accounts": 1214,
+      "csv_mb": 0.64,
+      "median_ms": 555.8,
+      "min_ms": 547.8,
+      "max_ms": 651.6,
+      "stages_ms": {
+        "csv_load": 27.5,
+        "graph_build": 47.4,
+        "base_features": 253.3,
+        "communities": 158.8,
+        "cycle_detection": 11.3,
+        "pattern_detection": 10.4,
+        "ml_scoring": 110.9,
+        "choke_points": 3.1,
+        "serialisation": 28.1
+      },
+      "flagged": 30,
+      "rings": 3,
+      "recall": 0.9677,
+      "fpr": 0.0
+    },
+    {
+      "transactions": 10000,
+      "accounts": 2465,
+      "csv_mb": 1.28,
+      "median_ms": 1240.8,
+      "min_ms": 1186.2,
+      "max_ms": 1372.5,
+      "stages_ms": {
+        "csv_load": 47.3,
+        "graph_build": 223.0,
+        "base_features": 541.0,
+        "communities": 155.8,
+        "cycle_detection": 16.6,
+        "pattern_detection": 18.6,
+        "ml_scoring": 132.5,
+        "choke_points": 3.3,
+        "serialisation": 46.8
+      },
+      "flagged": 30,
+      "rings": 3,
+      "recall": 0.9677,
+      "fpr": 0.0
+    },
+    {
+      "transactions": 50000,
+      "accounts": 12450,
+      "csv_mb": 6.37,
+      "median_ms": 12232.9,
+      "min_ms": 10020.6,
+      "max_ms": 12690.9,
+      "stages_ms": {
+        "csv_load": 241.4,
+        "graph_build": 1002.7,
+        "base_features": 8674.4,
+        "communities": 1948.4,
+        "cycle_detection": 69.5,
+        "pattern_detection": 94.3,
+        "ml_scoring": 374.1,
+        "choke_points": 9.8,
+        "serialisation": 269.6
+      },
+      "flagged": 30,
+      "rings": 3,
+      "recall": 0.9677,
+      "fpr": 0.0
+    }
+  ]
+}

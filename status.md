@@ -105,7 +105,8 @@
   re-verified); gap fixed: prefers-reduced-motion (skeletons motion-safe, graph laid out before
   first paint, instant zoom-to-fit; `lib/motion.ts` + 2 tests); API test names relabelled to the
   spec's IDs (upload/contract -> ac1, LRU -> nfr03, freeze -> fr08, loops KPI -> fr02).
-  Commit: `step 5.3: final audit`, tag `v1.0.0`.
+  Commit: `step 5.3: final audit`. Tag `v1.0.0` created locally on 7b137db, but this environment
+  cannot push tags to GitHub (proxy refuses tag writes); create it from GitHub Releases on main.
 
 ## Current Step
 - **Project complete (v1.0.0).** Optional follow-ups are listed under Next Step.
@@ -414,6 +415,36 @@
   simulate-freeze chooses greedily across all rings by blocked volume and reports per_ring.
   Frontend jsPDF/autotable majors checked at install in Step 5.1 (see the Step 5.1 decision).
 
+### v1.2 visual redesign (2026-12-23, branch claude/project-thread-9452v9)
+- Asked for: keep every feature, make the site more dynamic and visually appealing. No API or
+  backend change; the Section 9 browser suite passes 28/28 with its selectors unchanged.
+- Direction: banknote security printing. Petrol ink, celadon accent, and one loud colour (dye
+  magenta) reserved for flagged money. Typeface: Anek Latin (Ek Type), one variable family.
+- New: `LampField` (landing page UV lamp), `RingSketch` + `lib/patterns.ts` (rings drawn from their
+  real transfers), money packets and hover isolation in the graph, hop-by-hop path fill, hover
+  readout on the timeline, phone layout with a bottom tab bar.
+- Removed as decoration: hero dot field, rotating badge and UTC clock.
+- Dependencies: @fontsource-variable/anek-latin added; @fontsource/inter-tight and
+  @fontsource/jetbrains-mono removed.
+
+### v1.1 frontend redesign (2026-12-19, branch claude/project-thread-nbirvu)
+- Brief: MuleTrace_AI master prompt (multi-page product: Hero, Login, Data & Trust, Command
+  Center, Network Explorer, Trace & Taint, Response Desk). No framework migration; detection logic
+  unchanged; the four preset baselines are identical before and after.
+- **API contract change (additive), docs/openapi.json regenerated:** `Node.base_score`,
+  `Summary.data_quality` and `Summary.source_id`; pipeline stage timings split
+  `communities` and `cycle_detection` out of pattern detection; new endpoints
+  `GET /api/sessions/{id}/accounts/{account}`, `/paths`, `/propagation`, `/evaluation` and
+  `GET /api/model` (backend/app/services/investigate.py).
+- Strict CSV rejection kept for bad timestamps/amounts; duplicates, self-transfers and unknown
+  channels are counted and reported instead of silently dropped.
+- New dependencies (exact versions): @fontsource/inter-tight 5.3.1, @fontsource/jetbrains-mono
+  5.3.1 (self-hosted fonts).
+- Risk colour tokens adjusted so badge text is WCAG AA on its tint in both themes (test enforces).
+- Removed the v1.0 component tests with the components (Vitest 107 → 61); the pages are covered by
+  the Playwright Section 9 suite (frontend/e2e/verify.cjs, 28/28 pass).
+- Scale benchmark: backend/scripts/benchmark_scale.py, 5k 556 ms, 10k 1.24 s, 50k 12.2 s.
+
 ## Issues, Blockers & Known Limitations
 - AC-7 on macOS (reported from tanisha's Mac, Python 3.14.7, Step 4.4 zip): 192/193 passed;
   `test_ac7_training_is_reproducible` differs at one byte (15378) from the Linux-trained model,
@@ -454,7 +485,7 @@
 
 ## Handoff / Resume Notes
 - Clone, `cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`,
-  then `.venv/bin/pytest -q` should report 195 passed. Frontend (107 tests): `cd frontend && npm ci && npx vitest run && npm run build`; dev: `npm run dev` with uvicorn on :8000. Retrain with
+  then `.venv/bin/pytest -q` should report 195 passed. Frontend (66 tests): `cd frontend && npm ci && npx vitest run && npm run build`; dev: `npm run dev` with uvicorn on :8000. Retrain with
   `.venv/bin/python -m app.data.train_model` (must reproduce the committed model byte-for-byte).
 
 ## Next Step

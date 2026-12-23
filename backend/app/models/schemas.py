@@ -158,6 +158,18 @@ class TimeBounds(BaseModel):
     max_epoch: int
 
 
+class DataQuality(BaseModel):
+    """Row counts from CSV validation: what arrived, what was kept, and why rows were dropped."""
+
+    model_config = _RESPONSE
+
+    rows_received: int
+    rows_kept: int
+    self_transfers_dropped: int
+    duplicates_dropped: int
+    unknown_channel_remapped: int
+
+
 class Summary(BaseModel):
     model_config = _RESPONSE
 
@@ -173,6 +185,9 @@ class Summary(BaseModel):
     thresholds: ThresholdsOut
     warnings: list[str]
     model_version: str
+    data_quality: DataQuality
+    # Bundled preset id, or null for an uploaded CSV.
+    source_id: str | None = None
 
 
 class Metrics(BaseModel):
@@ -208,6 +223,8 @@ class Node(BaseModel):
 
     id: str
     risk_score: Percent
+    # Composite score before risk propagation (XGBoost + Isolation Forest + rule boost).
+    base_score: Percent
     risk_tier: RiskTier
     ring_id: str | None
     role: Role
@@ -333,3 +350,165 @@ class ErrorEnvelope(BaseModel):
     model_config = _RESPONSE
 
     error: ErrorBody
+
+
+# ----------------------------------------------------------------- investigation (redesign)
+
+
+class NeighbourOut(BaseModel):
+    model_config = _RESPONSE
+
+    account_id: str
+    amount: NonNegative
+    count: int
+    first_seen: str
+    last_seen: str
+    median_dwell_mins: NonNegative | None
+    risk_score: Percent
+    risk_tier: RiskTier
+    role: Role
+    ring_id: str | None
+
+
+class AccountDetail(BaseModel):
+    """GET /api/sessions/{sid}/accounts/{account_id}."""
+
+    model_config = _RESPONSE
+
+    account_id: str
+    base_score: Percent
+    risk_score: Percent
+    propagated_risk: NonNegative
+    propagation_weight: float
+    inbound_total: NonNegative
+    outbound_total: NonNegative
+    inbound_count: int
+    outbound_count: int
+    upstream: list[NeighbourOut]
+    downstream: list[NeighbourOut]
+
+
+class PathHop(BaseModel):
+    model_config = _RESPONSE
+
+    source: str
+    target: str
+    transaction_id: str
+    amount: NonNegative
+    timestamp: str
+    delta_secs: int
+    retained_pct: Percent
+
+
+class PathOut(BaseModel):
+    model_config = _RESPONSE
+
+    accounts: list[str]
+    hops: list[PathHop]
+    hop_count: int
+    elapsed_secs: int
+    start_amount: NonNegative
+    end_amount: NonNegative
+    retained_pct: Percent
+
+
+class PathsResponse(BaseModel):
+    """GET /api/sessions/{sid}/paths."""
+
+    model_config = _RESPONSE
+
+    source: str
+    targets: list[str]
+    max_hops: int
+    paths: list[PathOut]
+    total_found: int
+    truncated: bool
+
+
+class TaintRow(BaseModel):
+    model_config = _RESPONSE
+
+    account_id: str
+    hops_from_originator: int
+    base_score: Percent
+    propagated_score: Percent
+    delta: float
+    inbound_taint: NonNegative
+    taint_share: Annotated[float, Field(ge=0.0, le=1.0)]
+    in_scope: bool
+    risk_tier: RiskTier
+    role: Role
+
+
+class TaintColumn(BaseModel):
+    model_config = _RESPONSE
+
+    hop: int
+    taint: NonNegative
+    accounts: int
+
+
+class ScorePropagationParams(BaseModel):
+    model_config = _RESPONSE
+
+    decay: float
+    max_hops: int
+    weight: float
+    seed_threshold: float
+
+
+class TaintFlowResponse(BaseModel):
+    """GET /api/sessions/{sid}/propagation."""
+
+    model_config = _RESPONSE
+
+    ring_id: str | None
+    decay: float
+    max_hops: int
+    seed_rule: str
+    seeds: list[str]
+    rows: list[TaintRow]
+    total_rows: int
+    columns: list[TaintColumn]
+    total_decayed_taint: NonNegative
+    kpi_tainted_volume: NonNegative
+    score_propagation: ScorePropagationParams
+
+
+class FeatureImportance(BaseModel):
+    model_config = _RESPONSE
+
+    feature: str
+    importance: NonNegative
+
+
+class ModelInfo(BaseModel):
+    """GET /api/model."""
+
+    model_config = _RESPONSE
+
+    model_version: str
+    algorithm: str
+    feature_order: list[str]
+    feature_importances: list[FeatureImportance]
+    importance_type: str
+    training_corpus: dict[str, int]
+    training_seeds: list[int]
+    held_out_seeds: list[int]
+    held_out_metrics: dict[str, dict[str, float | int | None]]
+    label_source: str
+    training_data: str
+    score_weights: dict[str, float]
+    note: str
+    methods: dict[str, dict[str, float | int | str]]
+
+
+class EvaluationOut(BaseModel):
+    """GET /api/sessions/{sid}/evaluation: metrics against generator labels, when present."""
+
+    model_config = _RESPONSE
+
+    labelled: bool
+    source_id: str | None
+    reason: str
+    metrics: dict[str, float | int | None] | None

@@ -39,6 +39,8 @@ from app.services.ml_scorer import score_accounts as _score_accounts
 from app.services.pattern_detector import (
     PatternResults,
     Trail,
+    detect_circular_transactions,
+    detect_communities,
     enrich_node_features,
     trace_multihop_trail,
 )
@@ -67,6 +69,8 @@ STAGE_CSV: Final[str] = "csv_load"
 STAGE_GRAPH: Final[str] = "graph_build"
 STAGE_BASE: Final[str] = "base_features"
 STAGE_PATTERNS: Final[str] = "pattern_detection"
+STAGE_COMMUNITIES: Final[str] = "communities"
+STAGE_CYCLES: Final[str] = "cycle_detection"
 STAGE_SCORING: Final[str] = "ml_scoring"
 STAGE_CHOKE: Final[str] = "choke_points"
 STAGE_SERIALISE: Final[str] = "serialisation"
@@ -167,14 +171,27 @@ def run_analysis(
     warnings: tuple[str, ...] | list[str] = (),
     load_ms: float = 0.0,
     model: MuleModel | None = None,
+    source_id: str | None = None,
+    quality: Mapping[str, int] | None = None,
 ) -> SessionState:
-    """Full analysis of a validated transaction table into a new session (not yet stored)."""
+    """Full analysis of a validated transaction table into a new session (not yet stored).
+
+    Louvain and cycle detection are timed as their own stages (``communities``,
+    ``cycle_detection``) so the UI can show real per-step timings; ``pattern_detection`` is the
+    remaining feature enrichment (chain depths, densities).
+    """
     th = thresholds or settings.thresholds
     mdl = model or get_model()
     timings: dict[str, float] = {STAGE_CSV: load_ms}
     artifacts = build_graph(df, timings=timings)
     start = time.perf_counter()
-    patterns = enrich_node_features(artifacts)
+    communities = detect_communities(artifacts.agg, artifacts.device_links)
+    timings[STAGE_COMMUNITIES] = _ms(start)
+    start = time.perf_counter()
+    cycles = tuple(detect_circular_transactions(artifacts.agg, multi=artifacts.multi))
+    timings[STAGE_CYCLES] = _ms(start)
+    start = time.perf_counter()
+    patterns = enrich_node_features(artifacts, cycles=cycles, communities=communities)
     timings[STAGE_PATTERNS] = _ms(start)
     start = time.perf_counter()
     features = patterns.artifacts.node_features
@@ -191,6 +208,8 @@ def run_analysis(
         thresholds=th,
         warnings=tuple(warnings),
         base_timings_ms=timings,
+        source_id=source_id,
+        quality=dict(quality or {}),
     )
 
 
@@ -371,12 +390,14 @@ def _nodes(state: SessionState) -> list[dict[str, Any]]:
     roles = nodes["role"].tolist()
     chokes = nodes["is_choke_point"].astype(bool).tolist()
     reasons = nodes["shap_reasons"].tolist()
+    base = nodes["base_score"].to_numpy(dtype=np.float64).tolist()
     out: list[dict[str, Any]] = []
     for i, account in enumerate(nodes.index.tolist()):
         out.append(
             {
                 "id": account,
                 "risk_score": risk[i],
+                "base_score": base[i],
                 "risk_tier": tiers[i],
                 "ring_id": rings[i],
                 "role": roles[i],
@@ -432,6 +453,20 @@ def _summary(state: SessionState, tainted: float) -> dict[str, Any]:
         },
         "warnings": list(state.warnings),
         "model_version": scored.model_version,
+        "data_quality": _quality(state),
+        "source_id": state.source_id,
+    }
+
+
+def _quality(state: SessionState) -> dict[str, int]:
+    q = state.quality
+    received = int(q.get("rows_received", len(state.df)))
+    return {
+        "rows_received": received,
+        "rows_kept": int(q.get("rows_kept", len(state.df))),
+        "self_transfers_dropped": int(q.get("self_transfers_dropped", 0)),
+        "duplicates_dropped": int(q.get("duplicates_dropped", 0)),
+        "unknown_channel_remapped": int(q.get("unknown_channel_remapped", 0)),
     }
 
 

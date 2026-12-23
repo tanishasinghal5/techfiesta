@@ -20,6 +20,8 @@ STAGES = {
     "csv_load",
     "graph_build",
     "base_features",
+    "communities",
+    "cycle_detection",
     "pattern_detection",
     "ml_scoring",
     "choke_points",

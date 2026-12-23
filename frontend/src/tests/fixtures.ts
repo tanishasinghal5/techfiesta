@@ -21,6 +21,7 @@ function node(id: string, risk: number, tier: AccountNode["risk_tier"], extra: P
   return {
     id,
     risk_score: risk,
+    base_score: Math.max(0, risk - 4),
     risk_tier: tier,
     ring_id: null,
     role: tier === "LOW" ? "NORMAL" : "MULE",
@@ -71,6 +72,8 @@ export function makeResult(sessionId = "sess-1"): AnalysisResult {
       thresholds: { risk_threshold: 75, dwell_threshold_mins: 10, pass_through_threshold: 0.85 },
       warnings: [],
       model_version: "mule-xgb-1.0.0",
+      data_quality: { rows_received: 1792, rows_kept: 1790, self_transfers_dropped: 1, duplicates_dropped: 1, unknown_channel_remapped: 0 },
+      source_id: "combined_demo",
     },
     nodes: [
       node("mule.one@upi", 62.1, "MEDIUM", { ring_id: "RING-B" }),

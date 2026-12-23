@@ -2,13 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem("mt.theme") || "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="MuleTrace AI: money-mule and layered transaction network investigation" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%232563EB%22/%3E%3Ccircle cx=%2210%22 cy=%2222%22 r=%224%22 fill=%22white%22/%3E%3Ccircle cx=%2222%22 cy=%2210%22 r=%224%22 fill=%22white%22/%3E%3Cpath d=%22M10 22L22 10%22 stroke=%22white%22 stroke-width=%222.5%22/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2215%22 fill=%22%2317393E%22/%3E%3Cpath d=%22M16 8L23 20H9Z%22 fill=%22none%22 stroke=%22%23A8E5CD%22 stroke-width=%221.6%22/%3E%3Ccircle cx=%2216%22 cy=%228%22 r=%223%22 fill=%22%23A8E5CD%22/%3E%3Ccircle cx=%2223%22 cy=%2220%22 r=%223%22 fill=%22%23EEF5ED%22/%3E%3Ccircle cx=%229%22 cy=%2220%22 r=%223%22 fill=%22%23EEF5ED%22/%3E%3C/svg%3E" />
     <title>MuleTrace AI</title>
   </head>
-  <body class="bg-canvas text-slate-100">
+  <body>
     <div id="root"></div>
+    <script>
+      // Last-resort reporter: if a script error leaves the page empty, say so instead of showing a blank screen.
+      (function () {
+        function show(msg) {
+          var root = document.getElementById("root");
+          if (!root || root.childElementCount > 0) return;
+          root.innerHTML = '<div style="font:15px/1.6 system-ui,sans-serif;color:#EEF5ED;background:#092126;min-height:100vh;padding:48px"><h1 style="font-size:22px;margin:0 0 12px">MuleTrace could not start in this browser.</h1><p style="color:#ACC1BC;margin:0 0 12px">Please send this message to the team, then try the latest Chrome, Edge or Safari.</p><pre id="mt-err" style="white-space:pre-wrap;background:#17393E;padding:12px;border-radius:6px;color:#F5DC96"></pre></div>';
+          document.getElementById("mt-err").textContent = String(msg) + "\n" + navigator.userAgent;
+        }
+        window.addEventListener("error", function (e) { setTimeout(function () { show(e.message || e); }, 0); });
+        window.addEventListener("unhandledrejection", function (e) { setTimeout(function () { show((e.reason && e.reason.message) || e.reason); }, 0); });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

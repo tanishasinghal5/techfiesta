@@ -1,345 +1,160 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 
-import { FreezeSimulatorBar, MAX_FREEZE_IDS, togglePick } from "./components/FreezeSimulatorBar";
-import { GraphCanvas } from "./components/GraphCanvas";
-import { NodeInspectorDrawer } from "./components/NodeInspectorDrawer";
-import { ReplayControls } from "./components/ReplayControls";
-import { ThresholdPanel } from "./components/ThresholdPanel";
-import { applyFeedbackResponse, expectedStatus, setAnalystStatus } from "./lib/feedback";
-import { TopBar } from "./components/TopBar";
-import { TriageSidebar } from "./components/TriageSidebar";
-import { describeProblem, formatCount, formatInr, patternLabel } from "./lib/format";
-import { ApiError, api, isAbortError } from "./services/apiClient";
-import { downloadStr } from "./services/strDownload";
-import type {
-  AnalysisResult,
-  AnalysisSource,
-  FreezeResponse,
-  PresetInfo,
-  ThresholdsOut,
-  Verdict,
-} from "./types/api";
+import { href, navigate, pageHref, useRoute, type PageId } from "./app/router";
+import { loadPresets, restore, runAnalysis, sourceKey, useStore } from "./app/store";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { Shell, Toasts } from "./components/Shell";
+import { Empty, Skeleton, Spinner } from "./components/ui";
+import { Hero } from "./pages/Hero";
+import { Login } from "./pages/Login";
 
-export const DEFAULT_PRESET = "combined_demo";
-const MAX_BANNER_PROBLEMS = 3;
+const DataTrust = lazy(() => import("./pages/DataTrust"));
+const CommandCenter = lazy(() => import("./pages/CommandCenter"));
+const Explorer = lazy(() => import("./pages/Explorer"));
+const TraceTaint = lazy(() => import("./pages/TraceTaint"));
+const ResponseDesk = lazy(() => import("./pages/ResponseDesk"));
 
-interface Banner {
-  title: string;
-  problems: string[];
-  more: number;
+const PRESET_IDS = new Set(["combined_demo", "preset_smurfing", "preset_layering_cycle", "preset_shared_device"]);
+
+function PageLoading() {
+  return (
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10 py-12" aria-busy="true" aria-label="Loading">
+      <Skeleton className="h-12 w-2/5" />
+      <Skeleton className="mt-4 h-5 w-1/3" />
+      <div className="mt-10 grid grid-cols-4 gap-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-24" />
+        ))}
+      </div>
+      <Skeleton className="mt-8 h-64" />
+    </div>
+  );
 }
 
-function toBanner(err: unknown): Banner {
-  if (err instanceof ApiError) {
-    const problems = err.details.slice(0, MAX_BANNER_PROBLEMS).map(describeProblem);
-    return { title: err.message, problems, more: Math.max(0, err.details.length - problems.length) };
+/** Pages that need an analysis show an empty state (or a loader while one restores). */
+function NeedsAnalysis({ children }: { children: ReactNode }) {
+  const result = useStore((s) => s.result);
+  const busy = useStore((s) => s.restoring || s.analysing);
+  const error = useStore((s) => s.error);
+  if (result) return <>{children}</>;
+  if (busy) {
+    return (
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10 py-12">
+        <div className="mb-6 flex items-center gap-2 text-dim">
+          <Spinner /> Restoring your last analysis…
+        </div>
+        <PageLoading />
+      </div>
+    );
   }
-  return { title: "Something went wrong. Please try again.", problems: [], more: 0 };
+  return (
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10 py-14">
+      <Empty
+        title="No analysis yet"
+        action={
+          <a className="btn-primary" href={pageHref("data")} onClick={(e) => (e.preventDefault(), navigate(pageHref("data")))}>
+            Go to Data Intake
+          </a>
+        }
+      >
+        {error ? `The last analysis failed: ${error.title}. ` : ""}Pick one of the built-in datasets or upload a CSV, then run
+        the analysis. Every page reads from that result.
+      </Empty>
+    </div>
+  );
 }
 
-function isExpiredSession(err: unknown): boolean {
-  return err instanceof ApiError && err.status === 404 && err.code === "SESSION_NOT_FOUND";
+function AppPage({ page }: { page: PageId }) {
+  const fill = page === "explorer";
+  // Remount investigation pages when the dataset changes so no page keeps stale local state.
+  const datasetKey = useStore((s) => sourceKey(s.source));
+  let body: ReactNode;
+  switch (page) {
+    case "data":
+      body = <DataTrust />;
+      break;
+    case "command":
+      body = (
+        <NeedsAnalysis>
+          <CommandCenter />
+        </NeedsAnalysis>
+      );
+      break;
+    case "explorer":
+      body = (
+        <NeedsAnalysis>
+          <Explorer />
+        </NeedsAnalysis>
+      );
+      break;
+    case "trace":
+      body = (
+        <NeedsAnalysis>
+          <TraceTaint />
+        </NeedsAnalysis>
+      );
+      break;
+    case "respond":
+      body = (
+        <NeedsAnalysis>
+          <ResponseDesk />
+        </NeedsAnalysis>
+      );
+      break;
+    default:
+      body = (
+        <div className="px-4 sm:px-6 lg:px-10 py-14">
+          <Empty title="Page not found" />
+        </div>
+      );
+  }
+  return (
+    <Shell page={page} fill={fill}>
+      <Suspense fallback={<PageLoading />}>
+        <div key={page === "data" ? "data" : datasetKey} className={fill ? "flex min-h-0 flex-1 flex-col" : undefined}>
+          {body}
+        </div>
+      </Suspense>
+    </Shell>
+  );
 }
 
 export default function App() {
-  const [presets, setPresets] = useState<PresetInfo[]>([]);
-  const [source, setSource] = useState<AnalysisSource | null>(null);
-  const [result, setResult] = useState<AnalysisResult | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [banner, setBanner] = useState<Banner | null>(null);
-  const [selectedRingId, setSelectedRingId] = useState<string | null>(null);
-  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
-  const inflight = useRef<AbortController | null>(null);
-  const [replayEpoch, setReplayEpoch] = useState<number | null>(null);
-  const [picked, setPicked] = useState<string[]>([]);
-  const [pickMode, setPickMode] = useState(false);
-  const [freeze, setFreeze] = useState<FreezeResponse | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const route = useRoute();
+  const auth = useStore((s) => s.auth);
+  const source = useStore((s) => s.source);
+  const isApp = route.page !== "hero" && route.page !== "login";
+  const ds = route.query.get("ds");
 
-  /** Cancel any previous request and start a new one; returns its signal. */
-  const begin = useCallback((): AbortSignal => {
-    inflight.current?.abort();
-    const controller = new AbortController();
-    inflight.current = controller;
-    setLoading(true);
-    setBanner(null);
-    return controller.signal;
-  }, []);
-
-  const fromSource = useCallback((src: AnalysisSource, signal: AbortSignal) => {
-    return src.kind === "preset"
-      ? api.analyze({ preset_id: src.presetId }, signal)
-      : api.upload(src.file, undefined, signal);
-  }, []);
-
-  const run = useCallback(
-    async (src: AnalysisSource) => {
-      const signal = begin();
-      try {
-        const next = await fromSource(src, signal);
-        setSource(src);
-        setResult(next);
-        setSelectedRingId(null);
-        setSelectedAccountId(null);
-        setPicked([]);
-        setPickMode(false);
-      } catch (err) {
-        if (isAbortError(err)) return;
-        setBanner(toBanner(err));
-      } finally {
-        if (!signal.aborted) setLoading(false);
-      }
-    },
-    [begin, fromSource],
-  );
-
-  /**
-   * Re-score the current session (optionally with new thresholds), keeping selection and
-   * filters. An expired session (404) re-runs the last source once, then re-applies thresholds.
-   */
-  const rescore = useCallback(
-    async (thresholds?: ThresholdsOut) => {
-      if (!result || !source) return;
-      const signal = begin();
-      try {
-        try {
-          setResult(await api.analyze({ session_id: result.session_id, thresholds }, signal));
-        } catch (err) {
-          if (!isExpiredSession(err)) throw err;
-          const fresh = await fromSource(source, signal);
-          setResult(
-            thresholds ? await api.analyze({ session_id: fresh.session_id, thresholds }, signal) : fresh,
-          );
-        }
-      } catch (err) {
-        if (isAbortError(err)) return;
-        setBanner(toBanner(err));
-      } finally {
-        if (!signal.aborted) setLoading(false);
-      }
-    },
-    [begin, fromSource, result, source],
-  );
-
-  /** Optimistic analyst verdict: status first, then the server's scores; rolled back on failure. */
-  const sendFeedback = useCallback(
-    async (accountId: string, verdict: Verdict) => {
-      if (!result) return;
-      const before = result.nodes.find((n) => n.id === accountId)?.analyst_status ?? "UNREVIEWED";
-      setResult((r) => (r ? setAnalystStatus(r, accountId, expectedStatus(before, verdict)) : r));
-      try {
-        const response = await api.feedback(result.session_id, { account_id: accountId, verdict });
-        setResult((r) => (r && r.session_id === result.session_id ? applyFeedbackResponse(r, response) : r));
-      } catch (err) {
-        setResult((r) => (r ? setAnalystStatus(r, accountId, before) : r));
-        const message =
-          err instanceof ApiError && err.code === "SESSION_NOT_FOUND"
-            ? "This session expired. Use Refresh scores, then review again."
-            : err instanceof ApiError
-              ? `Feedback was not saved: ${err.message}`
-              : "Feedback was not saved. Please try again.";
-        throw new Error(message);
-      }
-    },
-    [result],
-  );
-
-  // One-click demo: list presets and auto-load combined_demo on first render.
   useEffect(() => {
-    const controller = new AbortController();
-    api
-      .presets(controller.signal)
-      .then(setPresets)
-      .catch((err: unknown) => {
-        if (!isAbortError(err)) setBanner(toBanner(err));
-      });
-    void run({ kind: "preset", presetId: DEFAULT_PRESET });
-    return () => {
-      controller.abort();
-      inflight.current?.abort();
-    };
-  }, [run]);
+    void loadPresets();
+  }, []);
 
-  const selectedPresetId = source?.kind === "preset" ? source.presetId : source ? null : DEFAULT_PRESET;
-  const summary = result?.summary ?? null;
-  const onSelectPreset = useCallback((presetId: string) => void run({ kind: "preset", presetId }), [run]);
-  const onUpload = useCallback((file: File) => void run({ kind: "upload", file }), [run]);
-  const onRefresh = useCallback(() => void rescore(), [rescore]);
-  const onApplyThresholds = useCallback((t: ThresholdsOut) => void rescore(t), [rescore]);
-  const onSelectRing = useCallback((id: string) => setSelectedRingId((cur) => (cur === id ? null : id)), []);
+  // Gate the app routes on the demo session flag.
+  useEffect(() => {
+    if (isApp && !auth) navigate(href("/login", { next: route.path + (route.query.toString() ? `?${route.query}` : "") }), { replace: true });
+  }, [isApp, auth, route.path, route.query]);
 
-  const onGraphSelect = useCallback(
-    (id: string) => {
-      if (!pickMode) {
-        setSelectedAccountId(id);
-        return;
-      }
-      const next = togglePick(picked, id);
-      setNotice(next === null ? `You can freeze at most ${MAX_FREEZE_IDS} accounts at once.` : null);
-      if (next) setPicked(next);
-    },
-    [pickMode, picked],
-  );
+  // Deep link with ?ds=<preset>: analyse that dataset; otherwise restore the saved one.
+  useEffect(() => {
+    if (!isApp || !auth) return;
+    if (ds && PRESET_IDS.has(ds) && ds !== sourceKey(source)) {
+      void runAnalysis({ kind: "preset", presetId: ds }).catch(() => undefined);
+      return;
+    }
+    void restore();
+  }, [isApp, auth, ds, source]);
 
-  const frozenIds = useMemo(() => new Set(freeze?.frozen_ids ?? []), [freeze]);
-  const blockedEdgeIds = useMemo(
-    () => new Set([...(freeze?.severed_edge_ids ?? []), ...(freeze?.starved_edge_ids ?? [])]),
-    [freeze],
-  );
-  const pickedIds = useMemo(() => new Set(picked), [picked]);
-
-  const onDownloadRing = useCallback(
-    async (ringId: string) => {
-      if (!result) return;
-      try {
-        await downloadStr({ result, ringId, freeze, generatedAt: new Date() });
-        setNotice(null);
-      } catch (err) {
-        setNotice(err instanceof Error ? `Could not create the PDF: ${err.message}` : "Could not create the PDF.");
-      }
-    },
-    [result, freeze],
-  );
-
-  const selectedRing = result?.rings.find((r) => r.ring_id === selectedRingId) ?? null;
-  const selectedNode = result?.nodes.find((n) => n.id === selectedAccountId) ?? null;
-  const ringLabelOf = (ringId: string | null) =>
-    ringId ? (result?.rings.find((r) => r.ring_id === ringId)?.label ?? ringId) : null;
-  const datasetName =
-    source?.kind === "upload"
-      ? source.file.name
-      : presets.find((p) => p.id === selectedPresetId)?.name ?? selectedPresetId ?? "";
+  let content: ReactNode;
+  if (route.page === "hero") content = <Hero />;
+  else if (route.page === "login") content = <Login />;
+  else if (!auth) content = null;
+  else content = <AppPage page={route.page} />;
 
   return (
-    <div className="flex h-full flex-col bg-canvas text-slate-100">
-      <a
-        href="#investigation"
-        className="sr-only z-30 rounded bg-accent px-3 py-2 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
-      >
-        Skip to investigation
-      </a>
-      <TopBar
-        presets={presets}
-        selectedPresetId={selectedPresetId}
-        summary={summary}
-        loading={loading}
-        onSelectPreset={onSelectPreset}
-        onUpload={onUpload}
-        onRefresh={onRefresh}
-        canRefresh={result !== null}
-      />
-
-      {banner && (
-        <div role="alert" className="border-b border-risk-high/40 bg-risk-high/10 px-4 py-3 text-sm">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="font-semibold text-red-200">{banner.title}</p>
-              {banner.problems.length > 0 && (
-                <ul className="mt-1 list-disc pl-5 text-red-100" data-testid="banner-problems">
-                  {banner.problems.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              )}
-              {banner.more > 0 && <p className="mt-1 text-red-200/80">and {banner.more} more problem(s)</p>}
-            </div>
-            <button
-              type="button"
-              className="text-red-200 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
-              aria-label="Dismiss error"
-              onClick={() => setBanner(null)}
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <TriageSidebar
-          rings={result?.rings ?? []}
-          nodes={result?.nodes ?? []}
-          loading={loading}
-          selectedRingId={selectedRingId}
-          selectedAccountId={selectedAccountId}
-          onSelectRing={onSelectRing}
-          onSelectAccount={setSelectedAccountId}
-          onDownloadRing={(id) => void onDownloadRing(id)}
-        />
-
-        <main
-          id="investigation"
-          tabIndex={-1}
-          className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden p-3 focus:outline-none"
-          aria-label="Investigation"
-        >
-          {!result && !loading ? (
-            <p className="text-sm text-slate-400">Choose a dataset or upload a CSV to start an investigation.</p>
-          ) : result ? (
-            <>
-              <div className="flex flex-wrap items-baseline gap-x-3 text-xs text-slate-400">
-                <h2 className="text-sm font-semibold text-white">{datasetName}</h2>
-                <span>
-                  {formatCount(result.summary.total_transactions)} transactions ·{" "}
-                  {formatCount(result.summary.total_accounts)} accounts · analysed in{" "}
-                  {Math.round(result.summary.processing_time_ms)} ms · model {result.summary.model_version}
-                </span>
-                {selectedRing && (
-                  <span data-testid="ring-detail" className="text-slate-200">
-                    Focus: {selectedRing.label} · {patternLabel(selectedRing.pattern_type)} ·{" "}
-                    {selectedRing.account_ids.length} accounts · {formatInr(selectedRing.total_volume)}
-                  </span>
-                )}
-                {result.summary.warnings.length > 0 && (
-                  <span className="text-amber-300">{result.summary.warnings.join(" · ")}</span>
-                )}
-              </div>
-              <ThresholdPanel current={result.summary.thresholds} busy={loading} onApply={onApplyThresholds} />
-              <ReplayControls result={result} ringId={selectedRingId} onEpochChange={setReplayEpoch} />
-              <FreezeSimulatorBar
-                result={result}
-                focusRingId={selectedRingId}
-                picked={picked}
-                onPickedChange={setPicked}
-                pickMode={pickMode}
-                onPickModeChange={setPickMode}
-                onResult={setFreeze}
-              />
-              {notice && (
-                <p role="status" className="text-xs text-amber-300">
-                  {notice}
-                </p>
-              )}
-              <div className="min-h-0 flex-1">
-                <GraphCanvas
-                  result={result}
-                  selectedId={selectedAccountId}
-                  focusRingId={selectedRingId}
-                  onSelect={onGraphSelect}
-                  replayEpoch={replayEpoch}
-                  frozenIds={frozenIds}
-                  blockedEdgeIds={blockedEdgeIds}
-                  pickedIds={pickedIds}
-                />
-              </div>
-            </>
-          ) : (
-            <div className="h-full motion-safe:animate-pulse rounded border border-border bg-panel" data-testid="graph-skeleton" />
-          )}
-        </main>
-      </div>
-
-      {result && selectedNode && (
-        <NodeInspectorDrawer
-          key={selectedNode.id}
-          node={selectedNode}
-          sessionId={result.session_id}
-          ringLabel={ringLabelOf(selectedNode.ring_id)}
-          onClose={() => setSelectedAccountId(null)}
-          onSelectAccount={setSelectedAccountId}
-          onFeedback={sendFeedback}
-        />
-      )}
-    </div>
+    <ErrorBoundary resetKey={route.path}>
+      {content}
+      <Toasts />
+    </ErrorBoundary>
   );
 }

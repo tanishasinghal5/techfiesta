@@ -4,7 +4,13 @@
  * VITE_API_BASE_URL (empty in development, where Vite proxies /api to :8000).
  */
 import type {
+  AccountDetail,
   AnalysisResult,
+  Evaluation,
+  ModelInfo,
+  PathsResponse,
+  Role,
+  TaintFlow,
   AnalyzeRequest,
   ErrorEnvelope,
   FeedbackRequest,
@@ -96,6 +102,12 @@ export function isAbortError(err: unknown): boolean {
 
 // --------------------------------------------------------------------------- endpoints
 
+function qs(params: Record<string, string | number | null | undefined>): string {
+  const out = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== null && v !== undefined && v !== "") out.set(k, String(v));
+  return out.toString();
+}
+
 export const api = {
   presets: (signal?: AbortSignal) => request<PresetInfo[]>("/api/presets", { signal }),
 
@@ -125,6 +137,31 @@ export const api = {
       json: body,
       signal,
     }),
+
+  account: (sessionId: string, accountId: string, signal?: AbortSignal) =>
+    request<AccountDetail>(
+      `/api/sessions/${encodeURIComponent(sessionId)}/accounts/${encodeURIComponent(accountId)}`,
+      { signal },
+    ),
+
+  paths: (
+    sessionId: string,
+    params: { source: string; target?: string | null; target_role?: Role | null; max_hops?: number },
+    signal?: AbortSignal,
+  ) => request<PathsResponse>(`/api/sessions/${encodeURIComponent(sessionId)}/paths?${qs(params)}`, { signal }),
+
+  propagation: (
+    sessionId: string,
+    params: { ring_id?: string | null; decay?: number; max_hops?: number },
+    signal?: AbortSignal,
+  ) => request<TaintFlow>(`/api/sessions/${encodeURIComponent(sessionId)}/propagation?${qs(params)}`, { signal }),
+
+  evaluation: (sessionId: string, signal?: AbortSignal) =>
+    request<Evaluation>(`/api/sessions/${encodeURIComponent(sessionId)}/evaluation`, { signal }),
+
+  model: (signal?: AbortSignal) => request<ModelInfo>("/api/model", { signal }),
+
+  health: (signal?: AbortSignal) => request<{ status: string }>("/api/health", { signal }),
 
   feedback: (sessionId: string, body: FeedbackRequest, signal?: AbortSignal) =>
     request<FeedbackResponse>(`/api/sessions/${encodeURIComponent(sessionId)}/feedback`, {

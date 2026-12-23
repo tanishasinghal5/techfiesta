@@ -38,8 +38,23 @@ export type TimeBounds = Schemas["TimeBounds"];
 export type Trail = Schemas["TrailOut"];
 export type TrailResponse = Schemas["TrailResponse"];
 export type Verdict = Schemas["Verdict"];
+export type DataQuality = Schemas["DataQuality"];
+export type AccountDetail = Schemas["AccountDetail"];
+export type Neighbour = Schemas["NeighbourOut"];
+export type PathsResponse = Schemas["PathsResponse"];
+export type TracePath = Schemas["PathOut"];
+export type PathHop = Schemas["PathHop"];
+export type TaintFlow = Schemas["TaintFlowResponse"];
+export type TaintRow = Schemas["TaintRow"];
+export type ModelInfo = Schemas["ModelInfo"];
+export type Evaluation = Schemas["EvaluationOut"];
 
 /** Where the current analysis came from, so an expired session can be re-run (404 recovery). */
 export type AnalysisSource =
   | { kind: "preset"; presetId: string }
   | { kind: "upload"; file: File };
+
+/** Persistable form of a source: uploads keep the (normalised) CSV text when it fits. */
+export type StoredSource =
+  | { kind: "preset"; presetId: string }
+  | { kind: "upload"; name: string; csv: string | null };

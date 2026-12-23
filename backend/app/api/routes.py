@@ -15,19 +15,25 @@ from pydantic import ValidationError
 
 from app.config import Settings
 from app.models.schemas import (
+    AccountDetail,
     AnalysisResult,
     AnalyzeRequest,
     ErrorEnvelope,
+    EvaluationOut,
     FeedbackRequest,
     FeedbackResponse,
     FreezeRequest,
     FreezeResponse,
+    ModelInfo,
+    PathsResponse,
     PresetInfo,
+    Role,
+    TaintFlowResponse,
     ThresholdsIn,
     TrailOut,
     TrailResponse,
 )
-from app.services import pipeline
+from app.services import investigate, pipeline
 from app.services.csv_loader import CSVValidationError
 from app.services.freeze_simulator import FreezeValidationError, UnknownAccountError
 from app.services.session_store import SessionState, SessionStore
@@ -101,7 +107,14 @@ def analyze(body: AnalyzeRequest, request: Request) -> Response:
     except pipeline.UnknownPresetError:
         raise ApiError(404, "PRESET_NOT_FOUND", f"Unknown preset: {preset_id}") from None
     thresholds = pipeline.resolve_thresholds(cfg.thresholds, body.thresholds)
-    state = pipeline.run_analysis(loaded.df, thresholds, warnings=loaded.warnings, load_ms=load_ms)
+    state = pipeline.run_analysis(
+        loaded.df,
+        thresholds,
+        warnings=loaded.warnings,
+        load_ms=load_ms,
+        source_id=preset_id,
+        quality=loaded.quality,
+    )
     return _save(request, state)
 
 
@@ -142,7 +155,9 @@ def upload(
     except CSVValidationError as exc:
         raise _csv_error(exc) from None
     thresholds = pipeline.resolve_thresholds(cfg.thresholds, overrides)
-    state = pipeline.run_analysis(loaded.df, thresholds, warnings=loaded.warnings, load_ms=load_ms)
+    state = pipeline.run_analysis(
+        loaded.df, thresholds, warnings=loaded.warnings, load_ms=load_ms, quality=loaded.quality
+    )
     return _save(request, state)
 
 
@@ -249,3 +264,77 @@ def feedback(request: Request, session_id: SessionId, body: FeedbackRequest) -> 
     return FeedbackResponse(
         updated_nodes=pipeline.nodes_for(state, changed), summary=pipeline.summary_for(state)
     )
+
+
+# --------------------------------------------------------------------------- investigation
+
+
+def _unknown_ring(ring_id: str) -> ApiError:
+    return ApiError(404, "RING_NOT_FOUND", f"Unknown ring in this session: {ring_id}")
+
+
+@router.get(
+    "/sessions/{session_id}/accounts/{account_id}",
+    response_model=AccountDetail,
+    responses=_ERRORS,
+)
+def get_account(request: Request, session_id: SessionId, account_id: AccountPath) -> AccountDetail:
+    """Base vs propagated score and upstream / downstream neighbours with amounts and dwell."""
+    session = _session(request, session_id)
+    try:
+        return AccountDetail.model_validate(investigate.account_detail(session, account_id))
+    except investigate.UnknownAccountError:
+        raise _no_account(account_id) from None
+
+
+@router.get("/sessions/{session_id}/paths", response_model=PathsResponse, responses=_ERRORS)
+def get_paths(
+    request: Request,
+    session_id: SessionId,
+    source: Annotated[str, Query(min_length=1, max_length=64)],
+    target: Annotated[str | None, Query(min_length=1, max_length=64)] = None,
+    target_role: Annotated[Role | None, Query()] = None,
+    max_hops: Annotated[int, Query(ge=1, le=8)] = 6,
+) -> PathsResponse:
+    """Time-consistent multi-hop paths from ``source`` to ``target`` (or to a role)."""
+    session = _session(request, session_id)
+    if target is None and target_role is None:
+        target_role = Role.CASH_OUT
+    try:
+        data = investigate.find_paths(
+            session, source, target, target_role.value if target_role else None, max_hops
+        )
+    except investigate.UnknownAccountError as exc:
+        raise _no_account(str(exc.args[0])) from None
+    return PathsResponse.model_validate(data)
+
+
+@router.get(
+    "/sessions/{session_id}/propagation", response_model=TaintFlowResponse, responses=_ERRORS
+)
+def get_propagation(
+    request: Request,
+    session_id: SessionId,
+    ring_id: Annotated[str | None, Query(min_length=1, max_length=64)] = None,
+    decay: Annotated[float, Query(gt=0.0, le=1.0)] = 0.5,
+    max_hops: Annotated[int, Query(ge=1, le=8)] = 4,
+) -> TaintFlowResponse:
+    """Hop-by-hop taint flow from originators, plus the KPI tainted volume for reconciliation."""
+    session = _session(request, session_id)
+    try:
+        data = investigate.taint_flow(session, ring_id, decay, max_hops)
+    except investigate.UnknownRingError:
+        raise _unknown_ring(str(ring_id)) from None
+    return TaintFlowResponse.model_validate(data)
+
+
+@router.get("/sessions/{session_id}/evaluation", response_model=EvaluationOut, responses=_ERRORS)
+def get_evaluation(request: Request, session_id: SessionId) -> EvaluationOut:
+    """Precision / recall / F1 and confusion matrix against generator labels (presets only)."""
+    return EvaluationOut.model_validate(investigate.evaluation(_session(request, session_id)))
+
+
+@router.get("/model", response_model=ModelInfo)
+def get_model_info() -> ModelInfo:
+    """Model card: version, features, importances, held-out metrics and method parameters."""
+    return ModelInfo.model_validate(investigate.model_info())

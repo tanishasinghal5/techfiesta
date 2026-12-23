@@ -1,0 +1,259 @@
+{
+  "base": "http://localhost:5173",
+  "ranAt": "2026-12-23T02:42:01.843Z",
+  "results": [
+    {
+      "id": "1",
+      "requirement": "Flow",
+      "test": "Hero → Launch demo → login → intake → Run analysis → Command Center",
+      "expected": "lands on /app/command with KPIs",
+      "actual": "URL /app/command",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/hero-1440.png"
+    },
+    {
+      "id": "1b",
+      "requirement": "Flow",
+      "test": "Refresh on every app page restores the view",
+      "expected": "each page re-renders its content after reload",
+      "actual": "5/5 restored",
+      "pass": true,
+      "screenshot": ""
+    },
+    {
+      "id": "2-Layering",
+      "requirement": "Datasets",
+      "test": "Run Layering at default thresholds",
+      "expected": "{\"flagged\":9,\"rings\":1,\"loops\":1,\"tainted\":\"₹44,91,214\"}",
+      "actual": "{\"flagged\":9,\"rings\":1,\"loops\":1,\"tainted\":\"₹44,91,214\"}",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/command-layering-1440.png"
+    },
+    {
+      "id": "2-Combined",
+      "requirement": "Datasets",
+      "test": "Run Combined at default thresholds",
+      "expected": "{\"flagged\":32,\"rings\":3,\"loops\":1,\"tainted\":\"₹49,27,250\"}",
+      "actual": "{\"flagged\":32,\"rings\":3,\"loops\":1,\"tainted\":\"₹49,27,250\"}",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/command-combined-1440.png"
+    },
+    {
+      "id": "2-Smurfing",
+      "requirement": "Datasets",
+      "test": "Run Smurfing at default thresholds",
+      "expected": "{\"flagged\":15,\"rings\":1,\"loops\":0,\"tainted\":\"₹11,82,539\"}",
+      "actual": "{\"flagged\":15,\"rings\":1,\"loops\":0,\"tainted\":\"₹11,82,539\"}",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/command-smurfing-1440.png"
+    },
+    {
+      "id": "2-Shared-device",
+      "requirement": "Datasets",
+      "test": "Run Shared-device at default thresholds",
+      "expected": "{\"flagged\":7,\"rings\":1,\"loops\":0,\"tainted\":\"₹2,37,833\"}",
+      "actual": "{\"flagged\":7,\"rings\":1,\"loops\":0,\"tainted\":\"₹2,37,833\"}",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/command-shared-device-1440.png"
+    },
+    {
+      "id": "6",
+      "requirement": "Suspicious accounts",
+      "test": "Accounts tab: 9 flagged, order, roles, choke, search, sort, chips",
+      "expected": "janaki 100 Bridge choke; hemangini 98 Originator choke; ishwar 92 last",
+      "actual": "9 rows; first=janaki.handa80@ybl; last=ishwar.yadav938@ybl; search→1; sorted A→Z first=adya.tella181@okaxis; chips=4",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/accounts-1440.png"
+    },
+    {
+      "id": "5",
+      "requirement": "Community detection",
+      "test": "Rings tab + ring filter in Explorer",
+      "expected": "1 ring, Ring A, 9 members, avg 96; filter shows Ring A",
+      "actual": " Ring A Circular layering 9 ₹44,91,214 96 HIGH 1 New Under review Escalated STR filed Explore; members=9; explorer ring filter=true",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/rings-1440.png"
+    },
+    {
+      "id": "4",
+      "requirement": "Graph construction",
+      "test": "Explorer with noise shown: counts, canvas fills height, auto-fit",
+      "expected": "117 accounts, 639 transfers; canvas ≥ 70% of viewport height",
+      "actual": "117 accounts, 545 links and 639 transfers shown; canvas 886x699",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/explorer-all-1440.png"
+    },
+    {
+      "id": "7",
+      "requirement": "Circular detection",
+      "test": "Loop panel lists 1 loop; click highlights it in Explorer",
+      "expected": "1 loop; Explorer shows 'loop highlighted · 4 accounts'",
+      "actual": "1 loop(s); loop highlighted, 4 accounts",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/explorer-loop-1440.png"
+    },
+    {
+      "id": "8",
+      "requirement": "Rapid movement thresholds",
+      "test": "Dwell 1 min, pass-through 1.00, risk cutoff 95 (strictest) → Apply; then Reset defaults → Apply",
+      "expected": "diff toast reports the high-risk change (9 → fewer); reset restores 9 flagged, all HIGH",
+      "actual": "after change: {\"flagged\":9,\"rings\":1,\"loops\":1,\"tainted\":\"₹44,91,214\"} toast=\"Recalculated High-risk accounts 9 → 0\"; after reset: flagged 9",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/thresholds-toast-1440.png"
+    },
+    {
+      "id": "9",
+      "requirement": "Multi-hop analysis",
+      "test": "Originator → Cash-out; hop chain; Show in Explorer; Trace from here",
+      "expected": "≥1 path with hops, Δt, retained %; highlight; prefilled source",
+      "actual": "1 path found, ranked by amount retained, then time; Δt labels=5; 92.2% kept; path highlighted, 6 accounts; source=\"janaki.handa80@ybl\"",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/trace-paths-1440.png"
+    },
+    {
+      "id": "10",
+      "requirement": "Risk propagation",
+      "test": "Propagation table + KPI reconciliation",
+      "expected": "prop ≥ base for every downstream row; KPI equals Command Center",
+      "actual": "8 rows, 7 downstream, 0 with prop < base; reconciliation ✓ shown=true",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/propagation-1440.png"
+    },
+    {
+      "id": "11",
+      "requirement": "Replay",
+      "test": "Play 1x, 2x, 5x, scrub, reset",
+      "expected": "timestamp advances; reset returns to all edges",
+      "actual": "t1=2026-11-05 23:23:27 UTC; t2=2026-11-06 00:14:21 UTC; scrub=2026-11-06 01:11:06 UTC; reset=Replay off, all edges shown",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/replay-1440.png"
+    },
+    {
+      "id": "12",
+      "requirement": "Freeze simulator",
+      "test": "Auto-select, Run, Clear, 5-account limit",
+      "expected": "blocked > 0 and ≤ tainted; clear resets; 6th add refused",
+      "actual": "chips=2; blocked ₹44,91,214 of tainted ₹44,91,214; after clear \"No accounts selected. Auto-select, pick \"; 6th refused=true",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/respond-sim-1440.png"
+    },
+    {
+      "id": "13",
+      "requirement": "STR PDF",
+      "test": "Generate STR PDF after a simulation and inspect its text",
+      "expected": "downloads; contains all 5.7 sections",
+      "actual": "docs/verification/MuleTrace_STR_Ring_A_20261223.pdf; missing: none",
+      "pass": true,
+      "screenshot": ""
+    },
+    {
+      "id": "14",
+      "requirement": "Model & Limits",
+      "test": "Metrics, importances, histogram from real data",
+      "expected": "Layering metrics 1.000; 12 importances; 117-account histogram",
+      "actual": "held-out=true; importances=12; histogram=\"true\"",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/model-1440.png"
+    },
+    {
+      "id": "3a",
+      "requirement": "CSV upload",
+      "test": "Sample CSV (and a renamed-header copy via auto-mapping) analyses",
+      "expected": "Complete; 9 flagged",
+      "actual": "renamed-header upload → {\"flagged\":9,\"rings\":1,\"loops\":1,\"tainted\":\"₹44,91,214\"}",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/upload-complete-1440.png"
+    },
+    {
+      "id": "14b",
+      "requirement": "Model & Limits",
+      "test": "Uploaded (unlabelled) CSV shows n/a",
+      "expected": "metrics n/a, no labels",
+      "actual": "n/a, no labels shown",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/model-unlabelled-1440.png"
+    },
+    {
+      "id": "3b",
+      "requirement": "CSV validation",
+      "test": "CSV whose header lacks receiver_id",
+      "expected": "clear validation error, no crash",
+      "actual": "Validation failed: Map a column to: receiver_id. required column \"receiver_id\" is not mapped code CLIENT_CHECK",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/upload-missing-column-1440.png"
+    },
+    {
+      "id": "3c",
+      "requirement": "Data quality",
+      "test": "CSV with 2 duplicate rows and 1 self-transfer",
+      "expected": "duplicates 2, self-transfers 1 in the callout",
+      "actual": "Data-quality notes |  | duplicates_selfloop.csv: 639 of 642 rows analysed. |  | Why 3 rows were dropped or flagged | Duplicate transaction_id (first kept)\t2\tdropped | Self-transfers (sender = receiver)\t1\tdropped | Unknow",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/data-quality-1440.png"
+    },
+    {
+      "id": "15a",
+      "requirement": "Ctrl+K",
+      "test": "Open palette, search an account, Enter",
+      "expected": "Explorer opens with the drawer",
+      "actual": "drawer opened; Esc closed=true",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/palette-1440.png"
+    },
+    {
+      "id": "15b",
+      "requirement": "Theme toggle",
+      "test": "Switch to light, reload",
+      "expected": "data-theme=light persists",
+      "actual": "after reload: light",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/command-light-1440.png"
+    },
+    {
+      "id": "15c",
+      "requirement": "Case status & notes",
+      "test": "Set Escalated + notes, reload",
+      "expected": "both persist",
+      "actual": "status=ESCALATED, notes=\"Persist me\", command center shows ESCALATED",
+      "pass": true,
+      "screenshot": ""
+    },
+    {
+      "id": "15d",
+      "requirement": "Keyboard",
+      "test": "Sign out, then keyboard-only: login (Enter) → intake → Tab to Run analysis → Enter",
+      "expected": "progress view completes",
+      "actual": "sign-out gated=true; reached Run analysis by Tab=true; focus outline=solid",
+      "pass": true,
+      "screenshot": ""
+    },
+    {
+      "id": "16-1440",
+      "requirement": "Visual / overflow",
+      "test": "Screenshot every page at 1440x900",
+      "expected": "no horizontal overflow",
+      "actual": "8 pages, none overflow",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/page-*-1440.png"
+    },
+    {
+      "id": "16-1920",
+      "requirement": "Visual / overflow",
+      "test": "Screenshot every page at 1920x1080",
+      "expected": "no horizontal overflow",
+      "actual": "8 pages, none overflow",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/page-*-1920.png"
+    },
+    {
+      "id": "15e",
+      "requirement": "Console",
+      "test": "Console errors/warnings during the whole run",
+      "expected": "0",
+      "actual": "0",
+      "pass": true,
+      "screenshot": ""
+    }
+  ],
+  "consoleIssues": []
+}

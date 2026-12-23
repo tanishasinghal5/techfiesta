@@ -41,9 +41,43 @@ CSV upload / demo preset
 [freeze_simulator] greedy choke points; flow blocked if those accounts are frozen
         |
         v
-FastAPI (/api/*) --JSON--> React 18 + Vite dashboard (force graph, replay, freeze bar,
-                           thresholds, analyst feedback, STR PDF)
+[investigate]  account detail, time-consistent multi-hop paths, hop-by-hop taint flow,
+               model card + evaluation against generator labels
+        |
+        v
+FastAPI (/api/*) --JSON--> React 18 + Vite investigation workspace (7 pages, below)
 ```
+
+### The workspace (v1.2 visual design)
+
+| Route | Page | What it answers |
+|---|---|---|
+| `/` | Hero | What MuleTrace does; banknote engraving with three hidden mule rings that a UV lamp reveals (pointer, tap or keyboard); one primary action (Launch demo) |
+| `/login` | Login | Local demo sign-in (no real auth, see limitations) |
+| `/app/data` | Data & Trust: **Data Intake** | Pick a preset or upload a CSV, map columns, watch the 5 real pipeline stages with their measured timings, read data-quality notes |
+| `/app/data?tab=model` | Data & Trust: **Model & Limits** | Model card, metrics against labels (or "n/a" for uploads), total-gain importances, score histogram, methods and their parameters, measured scale benchmark |
+| `/app/command` | Command Center | KPIs, transaction sequence strip, rings with case status, loops, alerts, flagged accounts |
+| `/app/explorer` | Network Explorer | Full-height force graph (colour = tier, shape = role, size = score, cyan halo = choke point, dashed violet = shared device/IP), filters, replay, account drawer |
+| `/app/trace` | Trace & Taint | Multi-hop paths source → target with Δt and amount kept per hop; risk propagation table; taint flow by hop that reconciles with the KPI |
+| `/app/respond` | Response Desk | Freeze simulator (max 5 accounts), residual paths after the freeze, case file with status + notes, STR PDF |
+
+Every page reads its state from the URL (`?ring=`, `?account=`, `?loop=`, `?hl=`, `?tab=`), so a
+refresh or a shared link lands on the same view. Dark is the default theme; the light theme is
+remembered. Ctrl+K opens a palette over pages, rings and accounts.
+
+### Data flow
+
+1. Intake posts the preset id or the CSV (after client-side header mapping to the canonical
+   schema) to `/api/analyze` or `/api/upload`. The API returns the whole `AnalysisResult`
+   (summary with `data_quality` and `stage_timings`, nodes with `base_score` and propagated
+   `risk_score`, edges, rings, loops, device links) and a session id.
+2. The browser store keeps the result and remembers the source in `localStorage`; on refresh it
+   re-runs the same source. A newer run always wins over a slower older one.
+3. Pages call session-scoped endpoints on demand: `accounts/{id}`, `paths`, `propagation`,
+   `evaluation`, `simulate-freeze`, `feedback`, `trail`. If the API evicted the session (LRU of
+   5), the store re-runs the analysis once and retries.
+4. Thresholds re-score the existing session (no graph rebuild) and a toast reports what changed.
+5. The STR PDF is built in the browser from the same result plus the case file (status, notes).
 
 Sessions live in an in-memory LRU of 5 analyses. Nothing is written to disk and no paid service is
 used.
@@ -60,7 +94,8 @@ cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cd frontend && npm ci && npm run dev
 ```
 
-The dashboard loads the combined demo dataset on its own. On Windows, use `.venv\Scripts\pip` and
+Open the dashboard, choose **Launch demo**, sign in with any name, and run a dataset from Data
+Intake. A deep link such as `/app/command?ds=preset_layering_cycle` runs a preset directly. On Windows, use `.venv\Scripts\pip` and
 `.venv\Scripts\uvicorn`.
 
 **macOS note:** XGBoost needs the OpenMP runtime. If `import xgboost` fails with a `libomp` error,
@@ -69,18 +104,18 @@ run `brew install libomp`, or point `DYLD_LIBRARY_PATH` at the copy that ships w
 
 ## 3-minute judge demo
 
-Times are cumulative. Every step uses the built-in **Combined demo** dataset. The same clicks run
-end to end in about 6 seconds when automated; the rest of the time is for talking.
+Times are cumulative. Every step uses the built-in **Combined** dataset.
 
 | Time | Do this | What to point out |
 |---|---|---|
-| 0:00 | Open the dashboard | 4 KPIs: 32 flagged of 414 accounts, 3 rings, 1 loop of flagged accounts, INR 49.27 lakh tainted. Analysed in under a second. |
-| 0:20 | Click **Ring B** in the sidebar | Smurfing ring: 15 accounts, INR 14.33 lakh. The graph focuses on the ring. |
-| 0:40 | Press **Play** in Replay | Money fans out from the originator to the mules, then fans back into the cash-out account, all within minutes. |
-| 1:10 | **Flagged Accounts** tab, click the top account | Inspector: risk score, plain-English reasons (TreeSHAP), metrics, and the downstream trail. |
-| 1:40 | **Mark false positive**, then **Undo** | The score drops, the KPIs and ring average update, and the change spreads to the neighbours. Undo restores everything. |
-| 2:10 | **Auto-select** choke points, then **Run simulation** | Percentage of the ring's flow blocked by freezing 2 accounts; the cut transfers dim on the graph. |
-| 2:40 | **Download STR PDF** | Case reference, narrative, flagged accounts with reasons, chronological hops, and the freeze recommendation. |
+| 0:00 | Hero → **Launch demo** → sign in → Data Intake, **Combined**, **Run analysis** | The 5 real pipeline stages tick off with their measured timings. |
+| 0:25 | **Open Command Center** | 32 flagged of 414 accounts, 3 rings, 1 loop, ₹49,27,250 tainted; the sequence strip shows when flagged money moved. |
+| 0:45 | Ring B → **Explore** | Smurfing ring on a full-height graph: shape = role, cyan halo = choke point. Press **Play**: money fans out, then back in. |
+| 1:15 | Click the top account | Drawer: base vs propagated score, why-flagged chips with SHAP, neighbours with amounts and dwell. |
+| 1:35 | **Trace from here** | Time-consistent paths to a cash-out with Δt and % kept per hop; the taint table reconciles with the KPI. |
+| 2:05 | Response Desk → **Auto-select choke points** → **Run simulation** | Tainted volume blocked, residual paths left open, isolated accounts. |
+| 2:35 | Set case status, add a note, **Generate STR PDF** | Narrative, accounts, loop paths, analyst notes, assumptions and limitations. |
+| 2:50 | Data & Trust → **Model & Limits** | Model card, metrics against labels, importances, the measured 5k/10k/50k benchmark. |
 
 Other presets show one pattern each: **Smurfing ring**, **Layering cycle** and
 **Shared-device syndicate** (turn on *Reveal shared devices & IPs*).
@@ -117,13 +152,55 @@ Stage timings (ms) for one run: CSV load 27, graph build 45, base features 246, 
 The one miss on the benchmark is a syndicate cash-out account that only receives money (3 inbound
 transfers, 0 outbound), so it scores 23.
 
+## CSV schema
+
+Canonical header, in this order (the intake page maps other header names onto it for you,
+for example `from` → `sender_id`, `amt` → `amount`):
+
+| Column | Required | Format |
+|---|---|---|
+| `transaction_id` | yes | unique string; duplicates after the first are dropped and counted |
+| `sender_id` | yes | account id (UPI handle or account number) |
+| `receiver_id` | yes | account id; rows where sender = receiver are dropped and counted |
+| `amount` | yes | positive INR number |
+| `timestamp` | yes | ISO 8601 with time zone (`2026-11-03T10:00:00Z`); shown in UTC |
+| `device_id` | column required, value may be empty | device fingerprint |
+| `ip_hash` | column required, value may be empty | hashed IP |
+| `channel` | yes | `UPI`, `IMPS`, `NEFT`, `RTGS` or `WALLET`; unknown values are remapped and counted |
+
+A sample file is served at `/sample_transactions.csv` (the Layering preset, 639 rows). Bad
+timestamps or amounts reject the whole file with the row number, rather than guessing.
+
+## Scale benchmark (v1.1)
+
+`cd backend && .venv/bin/python -m scripts.benchmark_scale` runs the full pipeline 3 times per
+size on generator seed 7777 and writes `docs/benchmark.json` (also shown on Model & Limits).
+
+| Transactions | Accounts | Median | Min | Max | Recall | FPR |
+|---|---|---|---|---|---|---|
+| 5,000 | 1,214 | 556 ms | 548 ms | 652 ms | 0.968 | 0.000 |
+| 10,000 | 2,465 | 1.24 s | 1.19 s | 1.37 s | 0.968 | 0.000 |
+| 50,000 | 12,450 | 12.2 s | 10.0 s | 12.7 s | 0.968 | 0.000 |
+
+At 50,000 rows (the upload cap) 71 % of the time is the base graph features (betweenness);
+the 1.5 s budget holds up to about 5,000–10,000 transactions on this 4-vCPU container.
+
+## Verification (Section 9)
+
+`node frontend/e2e/verify.cjs` (from the repo root, with the API on :8000 and `npm run dev` on
+:5173) drives the real app in Chromium and writes `docs/verification/report.json` and the
+screenshots in `docs/verification/screenshots/`. The latest run: **28/28 checks passed**, 0
+console errors. See [docs/verification/REPORT.md](docs/verification/REPORT.md).
+
 ## Assumptions and limitations
 
 - **Synthetic data only.** Planted rings transact mostly among themselves, which makes them easy to
   separate. Real mules mix in normal activity; a harder benchmark is future work.
 - **Feedback lasts only for the session.** Analyst verdicts re-score the session but do not retrain
   the model, and they are lost when the session ends or the server restarts.
-- **No authentication.** This is a prototype; anyone who can reach the API can use it. CORS is
+- **Demo sign-in only.** The login page stores a local name in the browser; it is not
+  authentication. Case status and notes are kept in this browser's `localStorage` only.
+- **No authentication on the API.** This is a prototype; anyone who can reach the API can use it. CORS is
   limited to the configured origins.
 - **Free-tier cold start.** A free Render service sleeps when idle, and the first request can take
   30 to 60 seconds. Open `/api/health` before a demo. Sessions are held in memory, so a restart
@@ -149,12 +226,17 @@ muletrace-ai/
 |   |   |-- services/               csv_loader, graph_engine, pattern_detector, ml_scorer,
 |   |   |                           freeze_simulator, pipeline, session_store
 |   |   `-- data/                   generator, train_model, model + model card, presets
+|   |-- scripts/benchmark_scale.py  5k / 10k / 50k benchmark -> docs/benchmark.json
 |   `-- tests/                      pytest (unit, API, performance and E2E)
 `-- frontend/
     `-- src/
-        |-- components/             TopBar, TriageSidebar, GraphCanvas, NodeInspectorDrawer,
-        |                           ReplayControls, FreezeSimulatorBar, ThresholdPanel
-        |-- lib/                    graph filters, replay engine, feedback, contrast, formatting
+        |-- app/                    router (URL state), store (session, thresholds, cases, theme)
+        |-- pages/                  Hero, Login, DataTrust, ModelLimits, CommandCenter, Explorer,
+        |                           TraceTaint, ResponseDesk
+        |-- components/             Shell, NetworkGraph, ReplayBar, AccountDrawer, CommandPalette,
+        |                           DotField, SequenceStrip, ui, icons
+        |-- lib/                    csv mapping, insights, graph filters, replay engine, contrast,
+        |                           formatting
         |-- services/               API client, STR PDF generator
         `-- tests/                  Vitest + Testing Library
 ```
@@ -170,8 +252,9 @@ cd backend
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 
 cd ../frontend
-npm run test                        # Vitest
+npm run test                        # Vitest (61 tests)
 npm run build                       # type check + production build
+cd .. && node frontend/e2e/verify.cjs   # Section 9 browser checks (both servers running)
 ```
 
 Other commands: `python -m app.data.generator --out app/data/presets` regenerates the presets,

@@ -63,6 +63,9 @@ class LoadResult:
 
     df: pd.DataFrame
     warnings: list[str] = field(default_factory=list)
+    # Structured data-quality counts (frontend redesign): rows_received, rows_kept,
+    # self_transfers_dropped, duplicates_dropped, unknown_channel_remapped.
+    quality: dict[str, int] = field(default_factory=dict)
 
 
 def _read_capped(source: Source, max_bytes: int) -> bytes:
@@ -293,6 +296,13 @@ def load_transactions(source: Source, limits: Limits | None = None) -> LoadResul
             f"{int(duplicate.sum())} duplicate transaction_id row(s) dropped (first kept)"
         )
         out = out.loc[~duplicate]
+    quality = {
+        "rows_received": len(df),
+        "rows_kept": len(out),
+        "self_transfers_dropped": int(self_loop.sum()),
+        "duplicates_dropped": int(duplicate.sum()),
+        "unknown_channel_remapped": int(unknown_channel.sum()),
+    }
     if len(out) < lim.min_rows:
         raise CSVValidationError(
             "CSV_TOO_FEW_ROWS",
@@ -301,4 +311,4 @@ def load_transactions(source: Source, limits: Limits | None = None) -> LoadResul
         )
 
     out = out.sort_values("epoch", kind="stable").reset_index(drop=True)
-    return LoadResult(df=out[list(OUTPUT_COLUMNS)], warnings=warnings)
+    return LoadResult(df=out[list(OUTPUT_COLUMNS)], warnings=warnings, quality=quality)

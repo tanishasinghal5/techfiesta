@@ -1,6 +1,84 @@
 {
   "components": {
     "schemas": {
+      "AccountDetail": {
+        "additionalProperties": false,
+        "description": "GET /api/sessions/{sid}/accounts/{account_id}.",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "base_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Base Score",
+            "type": "number"
+          },
+          "downstream": {
+            "items": {
+              "$ref": "#/components/schemas/NeighbourOut"
+            },
+            "title": "Downstream",
+            "type": "array"
+          },
+          "inbound_count": {
+            "title": "Inbound Count",
+            "type": "integer"
+          },
+          "inbound_total": {
+            "minimum": 0.0,
+            "title": "Inbound Total",
+            "type": "number"
+          },
+          "outbound_count": {
+            "title": "Outbound Count",
+            "type": "integer"
+          },
+          "outbound_total": {
+            "minimum": 0.0,
+            "title": "Outbound Total",
+            "type": "number"
+          },
+          "propagated_risk": {
+            "minimum": 0.0,
+            "title": "Propagated Risk",
+            "type": "number"
+          },
+          "propagation_weight": {
+            "title": "Propagation Weight",
+            "type": "number"
+          },
+          "risk_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "upstream": {
+            "items": {
+              "$ref": "#/components/schemas/NeighbourOut"
+            },
+            "title": "Upstream",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account_id",
+          "base_score",
+          "risk_score",
+          "propagated_risk",
+          "propagation_weight",
+          "inbound_total",
+          "outbound_total",
+          "inbound_count",
+          "outbound_count",
+          "upstream",
+          "downstream"
+        ],
+        "title": "AccountDetail",
+        "type": "object"
+      },
       "AnalysisResult": {
         "additionalProperties": false,
         "description": "Body of POST /api/analyze and POST /api/upload.",
@@ -154,6 +232,41 @@
         "title": "Body_upload_api_upload_post",
         "type": "object"
       },
+      "DataQuality": {
+        "additionalProperties": false,
+        "description": "Row counts from CSV validation: what arrived, what was kept, and why rows were dropped.",
+        "properties": {
+          "duplicates_dropped": {
+            "title": "Duplicates Dropped",
+            "type": "integer"
+          },
+          "rows_kept": {
+            "title": "Rows Kept",
+            "type": "integer"
+          },
+          "rows_received": {
+            "title": "Rows Received",
+            "type": "integer"
+          },
+          "self_transfers_dropped": {
+            "title": "Self Transfers Dropped",
+            "type": "integer"
+          },
+          "unknown_channel_remapped": {
+            "title": "Unknown Channel Remapped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows_received",
+          "rows_kept",
+          "self_transfers_dropped",
+          "duplicates_dropped",
+          "unknown_channel_remapped"
+        ],
+        "title": "DataQuality",
+        "type": "object"
+      },
       "DeviceLinkOut": {
         "additionalProperties": false,
         "properties": {
@@ -283,6 +396,83 @@
           "error"
         ],
         "title": "ErrorEnvelope",
+        "type": "object"
+      },
+      "EvaluationOut": {
+        "additionalProperties": false,
+        "description": "GET /api/sessions/{sid}/evaluation: metrics against generator labels, when present.",
+        "properties": {
+          "labelled": {
+            "title": "Labelled",
+            "type": "boolean"
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metrics"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          }
+        },
+        "required": [
+          "labelled",
+          "source_id",
+          "reason",
+          "metrics"
+        ],
+        "title": "EvaluationOut",
+        "type": "object"
+      },
+      "FeatureImportance": {
+        "additionalProperties": false,
+        "properties": {
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "importance": {
+            "minimum": 0.0,
+            "title": "Importance",
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature",
+          "importance"
+        ],
+        "title": "FeatureImportance",
         "type": "object"
       },
       "FeedbackRequest": {
@@ -545,11 +735,222 @@
         "title": "Metrics",
         "type": "object"
       },
+      "ModelInfo": {
+        "additionalProperties": false,
+        "description": "GET /api/model.",
+        "properties": {
+          "algorithm": {
+            "title": "Algorithm",
+            "type": "string"
+          },
+          "feature_importances": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureImportance"
+            },
+            "title": "Feature Importances",
+            "type": "array"
+          },
+          "feature_order": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Feature Order",
+            "type": "array"
+          },
+          "held_out_metrics": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "title": "Held Out Metrics",
+            "type": "object"
+          },
+          "held_out_seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Held Out Seeds",
+            "type": "array"
+          },
+          "importance_type": {
+            "title": "Importance Type",
+            "type": "string"
+          },
+          "label_source": {
+            "title": "Label Source",
+            "type": "string"
+          },
+          "methods": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "score_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Score Weights",
+            "type": "object"
+          },
+          "training_corpus": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Training Corpus",
+            "type": "object"
+          },
+          "training_data": {
+            "title": "Training Data",
+            "type": "string"
+          },
+          "training_seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Training Seeds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model_version",
+          "algorithm",
+          "feature_order",
+          "feature_importances",
+          "importance_type",
+          "training_corpus",
+          "training_seeds",
+          "held_out_seeds",
+          "held_out_metrics",
+          "label_source",
+          "training_data",
+          "score_weights",
+          "note",
+          "methods"
+        ],
+        "title": "ModelInfo",
+        "type": "object"
+      },
+      "NeighbourOut": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "amount": {
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "first_seen": {
+            "title": "First Seen",
+            "type": "string"
+          },
+          "last_seen": {
+            "title": "Last Seen",
+            "type": "string"
+          },
+          "median_dwell_mins": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Dwell Mins"
+          },
+          "ring_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ring Id"
+          },
+          "risk_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "risk_tier": {
+            "$ref": "#/components/schemas/RiskTier"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "account_id",
+          "amount",
+          "count",
+          "first_seen",
+          "last_seen",
+          "median_dwell_mins",
+          "risk_score",
+          "risk_tier",
+          "role",
+          "ring_id"
+        ],
+        "title": "NeighbourOut",
+        "type": "object"
+      },
       "Node": {
         "additionalProperties": false,
         "properties": {
           "analyst_status": {
             "$ref": "#/components/schemas/AnalystStatus"
+          },
+          "base_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Base Score",
+            "type": "number"
           },
           "id": {
             "title": "Id",
@@ -598,6 +999,7 @@
         "required": [
           "id",
           "risk_score",
+          "base_score",
           "risk_tier",
           "ring_id",
           "role",
@@ -607,6 +1009,153 @@
           "shap_reasons"
         ],
         "title": "Node",
+        "type": "object"
+      },
+      "PathHop": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "delta_secs": {
+            "title": "Delta Secs",
+            "type": "integer"
+          },
+          "retained_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Retained Pct",
+            "type": "number"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "timestamp": {
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "transaction_id": {
+            "title": "Transaction Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "transaction_id",
+          "amount",
+          "timestamp",
+          "delta_secs",
+          "retained_pct"
+        ],
+        "title": "PathHop",
+        "type": "object"
+      },
+      "PathOut": {
+        "additionalProperties": false,
+        "properties": {
+          "accounts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "elapsed_secs": {
+            "title": "Elapsed Secs",
+            "type": "integer"
+          },
+          "end_amount": {
+            "minimum": 0.0,
+            "title": "End Amount",
+            "type": "number"
+          },
+          "hop_count": {
+            "title": "Hop Count",
+            "type": "integer"
+          },
+          "hops": {
+            "items": {
+              "$ref": "#/components/schemas/PathHop"
+            },
+            "title": "Hops",
+            "type": "array"
+          },
+          "retained_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Retained Pct",
+            "type": "number"
+          },
+          "start_amount": {
+            "minimum": 0.0,
+            "title": "Start Amount",
+            "type": "number"
+          }
+        },
+        "required": [
+          "accounts",
+          "hops",
+          "hop_count",
+          "elapsed_secs",
+          "start_amount",
+          "end_amount",
+          "retained_pct"
+        ],
+        "title": "PathOut",
+        "type": "object"
+      },
+      "PathsResponse": {
+        "additionalProperties": false,
+        "description": "GET /api/sessions/{sid}/paths.",
+        "properties": {
+          "max_hops": {
+            "title": "Max Hops",
+            "type": "integer"
+          },
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/PathOut"
+            },
+            "title": "Paths",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "targets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Targets",
+            "type": "array"
+          },
+          "total_found": {
+            "title": "Total Found",
+            "type": "integer"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source",
+          "targets",
+          "max_hops",
+          "paths",
+          "total_found",
+          "truncated"
+        ],
+        "title": "PathsResponse",
         "type": "object"
       },
       "PatternType": {
@@ -777,6 +1326,35 @@
         "title": "Role",
         "type": "string"
       },
+      "ScorePropagationParams": {
+        "additionalProperties": false,
+        "properties": {
+          "decay": {
+            "title": "Decay",
+            "type": "number"
+          },
+          "max_hops": {
+            "title": "Max Hops",
+            "type": "integer"
+          },
+          "seed_threshold": {
+            "title": "Seed Threshold",
+            "type": "number"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "decay",
+          "max_hops",
+          "weight",
+          "seed_threshold"
+        ],
+        "title": "ScorePropagationParams",
+        "type": "object"
+      },
       "ShapReason": {
         "additionalProperties": false,
         "properties": {
@@ -812,6 +1390,9 @@
       "Summary": {
         "additionalProperties": false,
         "properties": {
+          "data_quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          },
           "detected_cycles": {
             "title": "Detected Cycles",
             "type": "integer"
@@ -832,6 +1413,17 @@
             "minimum": 0.0,
             "title": "Processing Time Ms",
             "type": "number"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
           },
           "stage_timings_ms": {
             "additionalProperties": {
@@ -880,9 +1472,181 @@
           "time_bounds",
           "thresholds",
           "warnings",
-          "model_version"
+          "model_version",
+          "data_quality"
         ],
         "title": "Summary",
+        "type": "object"
+      },
+      "TaintColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "accounts": {
+            "title": "Accounts",
+            "type": "integer"
+          },
+          "hop": {
+            "title": "Hop",
+            "type": "integer"
+          },
+          "taint": {
+            "minimum": 0.0,
+            "title": "Taint",
+            "type": "number"
+          }
+        },
+        "required": [
+          "hop",
+          "taint",
+          "accounts"
+        ],
+        "title": "TaintColumn",
+        "type": "object"
+      },
+      "TaintFlowResponse": {
+        "additionalProperties": false,
+        "description": "GET /api/sessions/{sid}/propagation.",
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/TaintColumn"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "decay": {
+            "title": "Decay",
+            "type": "number"
+          },
+          "kpi_tainted_volume": {
+            "minimum": 0.0,
+            "title": "Kpi Tainted Volume",
+            "type": "number"
+          },
+          "max_hops": {
+            "title": "Max Hops",
+            "type": "integer"
+          },
+          "ring_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ring Id"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TaintRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "score_propagation": {
+            "$ref": "#/components/schemas/ScorePropagationParams"
+          },
+          "seed_rule": {
+            "title": "Seed Rule",
+            "type": "string"
+          },
+          "seeds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Seeds",
+            "type": "array"
+          },
+          "total_decayed_taint": {
+            "minimum": 0.0,
+            "title": "Total Decayed Taint",
+            "type": "number"
+          },
+          "total_rows": {
+            "title": "Total Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ring_id",
+          "decay",
+          "max_hops",
+          "seed_rule",
+          "seeds",
+          "rows",
+          "total_rows",
+          "columns",
+          "total_decayed_taint",
+          "kpi_tainted_volume",
+          "score_propagation"
+        ],
+        "title": "TaintFlowResponse",
+        "type": "object"
+      },
+      "TaintRow": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "base_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Base Score",
+            "type": "number"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "number"
+          },
+          "hops_from_originator": {
+            "title": "Hops From Originator",
+            "type": "integer"
+          },
+          "in_scope": {
+            "title": "In Scope",
+            "type": "boolean"
+          },
+          "inbound_taint": {
+            "minimum": 0.0,
+            "title": "Inbound Taint",
+            "type": "number"
+          },
+          "propagated_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Propagated Score",
+            "type": "number"
+          },
+          "risk_tier": {
+            "$ref": "#/components/schemas/RiskTier"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "taint_share": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Taint Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "account_id",
+          "hops_from_originator",
+          "base_score",
+          "propagated_score",
+          "delta",
+          "inbound_taint",
+          "taint_share",
+          "in_scope",
+          "risk_tier",
+          "role"
+        ],
+        "title": "TaintRow",
         "type": "object"
       },
       "ThresholdsIn": {
@@ -1157,6 +1921,28 @@
         ]
       }
     },
+    "/api/model": {
+      "get": {
+        "description": "Model card: version, features, importances, held-out metrics and method parameters.",
+        "operationId": "get_model_info_api_model_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Model Info",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
     "/api/presets": {
       "get": {
         "description": "The 4 bundled demo datasets.",
@@ -1178,6 +1964,147 @@
           }
         },
         "summary": "Get Presets",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/accounts/{account_id}": {
+      "get": {
+        "description": "Base vs propagated score and upstream / downstream neighbours with amounts and dwell.",
+        "operationId": "get_account_api_sessions__session_id__accounts__account_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Account",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/evaluation": {
+      "get": {
+        "description": "Precision / recall / F1 and confusion matrix against generator labels (presets only).",
+        "operationId": "get_evaluation_api_sessions__session_id__evaluation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Evaluation",
         "tags": [
           "analysis"
         ]
@@ -1341,6 +2268,235 @@
           }
         },
         "summary": "Get Trail",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/paths": {
+      "get": {
+        "description": "Time-consistent multi-hop paths from ``source`` to ``target`` (or to a role).",
+        "operationId": "get_paths_api_sessions__session_id__paths_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Source",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target_role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Role"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Role"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_hops",
+            "required": false,
+            "schema": {
+              "default": 6,
+              "maximum": 8,
+              "minimum": 1,
+              "title": "Max Hops",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Paths",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/propagation": {
+      "get": {
+        "description": "Hop-by-hop taint flow from originators, plus the KPI tainted volume for reconciliation.",
+        "operationId": "get_propagation_api_sessions__session_id__propagation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ring_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ring Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "decay",
+            "required": false,
+            "schema": {
+              "default": 0.5,
+              "exclusiveMinimum": 0.0,
+              "maximum": 1.0,
+              "title": "Decay",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_hops",
+            "required": false,
+            "schema": {
+              "default": 4,
+              "maximum": 8,
+              "minimum": 1,
+              "title": "Max Hops",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaintFlowResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Propagation",
         "tags": [
           "analysis"
         ]

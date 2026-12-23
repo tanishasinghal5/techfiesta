@@ -24,7 +24,24 @@ export interface StrInput {
   /** Latest freeze simulation, or null when none was run. */
   freeze: FreezeResponse | null;
   generatedAt: Date;
+  /** Dataset name shown in the header (e.g. "Layering cycle"). */
+  datasetLabel?: string;
+  /** Case-file status label and analyst notes (Response Desk). */
+  caseStatus?: string;
+  notes?: string;
 }
+
+export const STR_ASSUMPTIONS: readonly string[] = [
+  "Each row is one completed INR transfer between two distinct accounts; timestamps are UTC.",
+  "An account id identifies one customer account (no entity resolution).",
+  "Risk propagates downstream from accounts at or above the risk cutoff (decay 0.5 per hop, 3 hops, weight 0.25).",
+  "Tainted volume = sum of transfers whose sender and receiver are both flagged.",
+];
+export const STR_LIMITATIONS: readonly string[] = [
+  "Model trained and evaluated on synthetic data with planted rings; not validated on real bank data.",
+  "Scores rank accounts for review; they are not a legal finding.",
+  "Batch analysis of one file; single currency; demo authentication only.",
+];
 
 export interface StrReport {
   doc: jsPDF;
@@ -228,7 +245,7 @@ export function feedbackSummary(members: AccountNode[]): string {
 
 // ---------------------------------------------------------------- document
 
-export function buildStrPdf({ result, ringId, freeze, generatedAt }: StrInput): StrReport {
+export function buildStrPdf({ result, ringId, freeze, generatedAt, datasetLabel, caseStatus, notes }: StrInput): StrReport {
   const ring = result.rings.find((r) => r.ring_id === ringId);
   if (!ring) throw new StrPdfError(`Ring ${ringId} is not in this analysis.`);
   if (Number.isNaN(generatedAt.getTime())) throw new StrPdfError("Invalid report date.");
@@ -299,6 +316,14 @@ export function buildStrPdf({ result, ringId, freeze, generatedAt }: StrInput): 
     MARGIN,
     y,
   );
+  y += 4.5;
+  doc.text(
+    pdfText(
+      `Dataset: ${datasetLabel ?? result.summary.source_id ?? "uploaded CSV"} | Generated (UTC): ${generatedAt.toISOString().slice(0, 19).replace("T", " ")} UTC${caseStatus ? ` | Case status: ${caseStatus}` : ""}`,
+    ),
+    MARGIN,
+    y,
+  );
   y += 6;
   doc.setFillColor(254, 243, 199).rect(MARGIN, y - 4, width, 7, "F");
   doc.setFont("helvetica", "bold").setFontSize(8.5).setTextColor(120, 53, 15);
@@ -348,6 +373,26 @@ export function buildStrPdf({ result, ringId, freeze, generatedAt }: StrInput): 
 
   heading("6. Analyst feedback");
   paragraph(feedbackSummary(members));
+
+  heading("7. Loop paths and tainted volume");
+  if (ring.cycle_paths.length === 0) paragraph("No closed loop was detected inside this ring.");
+  for (const path of ring.cycle_paths) {
+    paragraph(`Loop (${path.length} accounts): ${[...path, path[0] ?? ""].map((a) => truncate(a, 28)).join(" -> ")}`);
+  }
+  const memberSet = new Set(ring.account_ids);
+  const ringTainted = result.edges
+    .filter((e) => e.is_suspicious && memberSet.has(e.source) && memberSet.has(e.target))
+    .reduce((sum, e) => sum + e.amount, 0);
+  paragraph(
+    `Tainted volume inside the ring (flagged -> flagged transfers): ${formatInrPdf(ringTainted)}. Dataset-wide tainted volume: ${formatInrPdf(result.summary.total_tainted_volume)}. Ring total volume: ${formatInrPdf(ring.total_volume)}.`,
+  );
+
+  heading("8. Analyst notes");
+  paragraph(notes && notes.trim() ? notes.trim() : "No analyst notes recorded.");
+
+  heading("9. Assumptions and limitations");
+  for (const a of STR_ASSUMPTIONS) paragraph(`- Assumption: ${a}`, 8);
+  for (const l of STR_LIMITATIONS) paragraph(`- Limitation: ${l}`, 8);
 
   // Footer with page numbers on every page.
   const pages = doc.getNumberOfPages();
