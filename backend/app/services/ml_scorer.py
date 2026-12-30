@@ -18,6 +18,7 @@ import functools
 import json
 import math
 from collections.abc import Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final
@@ -26,10 +27,11 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 import xgboost as xgb
+from sklearn import config_context
 from sklearn.ensemble import IsolationForest
 
 from app.config import ScoringParams, Thresholds, settings
-from app.services.graph_engine import FEATURE_COLUMNS, build_graph
+from app.services.graph_engine import FEATURE_COLUMNS, MOVEMENT_FEATURES, build_graph
 from app.services.pattern_detector import (
     Cycle,
     PatternResults,
@@ -79,6 +81,11 @@ class MuleModel:
     def predict_proba(self, features: pd.DataFrame) -> np.ndarray:
         return self.booster.predict(self._matrix(features))
 
+    def explained(self, features: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+        """``predict_proba`` and ``contributions`` from one shared matrix (faster than both)."""
+        matrix = self._matrix(features)
+        return self.booster.predict(matrix), self.booster.predict(matrix, pred_contribs=True)
+
     def contributions(self, features: pd.DataFrame) -> np.ndarray:
         """Exact TreeSHAP values, shape (n, n_features + 1); the last column is the bias."""
         return self.booster.predict(self._matrix(features), pred_contribs=True)
@@ -87,13 +94,15 @@ class MuleModel:
         return self.booster.predict(self._matrix(features), output_margin=True)
 
     def _matrix(self, features: pd.DataFrame) -> xgb.DMatrix:
-        if tuple(features.columns) != self.feature_order:
+        # An older model reads its own columns out of a newer feature table.
+        columns = tuple(c for c in features.columns if c in self.feature_order)
+        if columns != self.feature_order:
             raise ModelLoadError(
                 f"feature order mismatch: got {list(features.columns)}, "
                 f"model expects {list(self.feature_order)}"
             )
         return xgb.DMatrix(
-            features.to_numpy(dtype=np.float64), feature_names=list(self.feature_order)
+            features[list(columns)].to_numpy(dtype=np.float64), feature_names=list(columns)
         )
 
 
@@ -132,7 +141,7 @@ def get_model() -> MuleModel:
 
 
 def featurise(df: pd.DataFrame) -> PatternResults:
-    """Validated transactions -> graph artifacts with all 11 features (Steps 2.1 and 2.2)."""
+    """Validated transactions -> graph artifacts with every feature (Steps 2.1 and 2.2)."""
     return enrich_node_features(build_graph(df))
 
 
@@ -155,7 +164,7 @@ class Ring:
 class ScoringResult:
     """Per-account scores and the Fraud Rings built from them.
 
-    ``nodes`` is indexed by account id (sorted) with columns: the 11 features, ``p_xgb``,
+    ``nodes`` is indexed by account id (sorted) with columns: the features, ``p_xgb``,
     ``isolation_anomaly_score``, ``rule_boost``, ``base_score``, ``propagated_risk``,
     ``risk_score``, ``risk_tier``, ``ring_id`` (or None), ``role`` and ``shap_reasons``.
     """
@@ -174,26 +183,71 @@ def tier_for(score: float, thresholds: Thresholds) -> str:
     return TIER_LOW
 
 
+@dataclass(frozen=True, slots=True)
+class IsolationModel:
+    """An Isolation Forest fitted on one analysis, with the range its scores are scaled by.
+
+    It looks at how money moves only. Large sums are unusual in any dataset without being
+    suspicious, and on our generated data they would give the planted rings away.
+    """
+
+    forest: IsolationForest
+    low: float
+    high: float
+
+    def normalised(self, features: pd.DataFrame) -> np.ndarray:
+        """Anomaly in 0..1 on the analysis's own scale (values outside its range are clipped)."""
+        if self.high - self.low <= 0:
+            return np.zeros(len(features), dtype=np.float64)
+        anomaly = -self.forest.score_samples(_movement(features))
+        return np.clip((anomaly - self.low) / (self.high - self.low), 0.0, 1.0)
+
+
+def _movement(features: pd.DataFrame) -> np.ndarray:
+    return features[list(MOVEMENT_FEATURES)].to_numpy(dtype=np.float64)
+
+
+def fit_isolation(
+    features: pd.DataFrame, params: ScoringParams | None = None
+) -> IsolationModel | None:
+    """The forest behind ``isolation_scores`` (seeded, so refitting gives the same one)."""
+    fitted = _fit_isolation(features, params)
+    return None if fitted is None else fitted[0]
+
+
 def isolation_scores(
     features: pd.DataFrame, params: ScoringParams | None = None
 ) -> np.ndarray | None:
     """Min-max normalised Isolation Forest anomaly (1 = most anomalous); None when N < 5."""
+    fitted = _fit_isolation(features, params)
+    if fitted is None:
+        return None
+    model, anomaly = fitted
+    if model.high - model.low <= 0:
+        return np.zeros(len(features), dtype=np.float64)
+    return (anomaly - model.low) / (model.high - model.low)
+
+
+def _fit_isolation(
+    features: pd.DataFrame, params: ScoringParams | None
+) -> tuple[IsolationModel, np.ndarray] | None:
     p = params or settings.scoring
     if len(features) < p.min_nodes_for_isolation_forest:
         return None
     forest = IsolationForest(
         n_estimators=p.iso_n_estimators,
-        contamination=p.iso_contamination,
+        # Contamination only sets the outlier cut-off, which is never used here: the score comes
+        # from score_samples. "auto" skips an extra scoring pass and gives identical scores.
+        contamination="auto",
         random_state=settings.seeds.global_seed,
         n_jobs=p.n_jobs,
     )
-    x = features.to_numpy(dtype=np.float64)
-    forest.fit(x)
-    anomaly = -forest.score_samples(x)
-    lo, hi = float(anomaly.min()), float(anomaly.max())
-    if hi - lo <= 0:
-        return np.zeros(len(x), dtype=np.float64)
-    return (anomaly - lo) / (hi - lo)
+    x = _movement(features)
+    # Parameter checks repeat for each of the 100 trees; the parameters above are constants.
+    with config_context(skip_parameter_validation=True):
+        forest.fit(x)
+        anomaly = -forest.score_samples(x)
+    return IsolationModel(forest, float(anomaly.min()), float(anomaly.max())), anomaly
 
 
 VERDICT_CONFIRMED: Final[str] = "CONFIRMED_FRAUD"
@@ -275,7 +329,7 @@ def compute_scores(
 # --------------------------------------------------------------------------- explanations
 
 
-def _fmt_minutes(minutes: float) -> str:
+def format_minutes(minutes: float) -> str:
     if minutes >= settings.features.dwell_cap_mins:
         return "never (no onward transfer)"
     if minutes < 1:
@@ -294,18 +348,37 @@ def _ratio_text(value: float, typical: float) -> str:
     return f"{value / typical:.1f}x the typical account"
 
 
-def _label(feature: str, value: float, typical: float) -> str:
+def format_rupees(value: float) -> str:
+    """Whole rupees with Indian digit grouping: 1234567 -> Rs 12,34,567."""
+    digits = str(round(value))
+    head, tail = digits[:-3], digits[-3:]
+    groups = []
+    while head:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    return "Rs " + ",".join([*groups, tail])
+
+
+def _amounts(value: float, typical: float) -> str:
+    return f"{format_rupees(value)} (typical {format_rupees(typical)})"
+
+
+def _share(value: float, typical: float) -> str:
+    return f"{value * 100:.0f}% of its transfers (typical {typical * 100:.0f}%)"
+
+
+def feature_sentence(feature: str, value: float, typical: float) -> str:
     """Deterministic plain-English sentence for one feature, quoting the real value."""
     match feature:
         case "avg_dwell_mins":
             if value >= settings.features.dwell_cap_mins:
                 return (
                     "Incoming money is not sent onward "
-                    f"(typical holding time {_fmt_minutes(typical)})"
+                    f"(typical holding time {format_minutes(typical)})"
                 )
             return (
-                f"Funds leave within {_fmt_minutes(value)} of arriving on average, "
-                f"versus a typical {_fmt_minutes(typical)}"
+                f"Funds leave within {format_minutes(value)} of arriving on average, "
+                f"versus a typical {format_minutes(typical)}"
             )
         case "pass_through_ratio":
             return f"Passes on {value * 100:.0f}% of incoming money (typical {typical * 100:.0f}%)"
@@ -344,6 +417,19 @@ def _label(feature: str, value: float, typical: float) -> str:
                 f"Its transaction community is {value * 100:.0f}% interconnected "
                 f"(typical {typical * 100:.0f}%)"
             )
+        case "median_amount":
+            return f"Its median transfer is {_amounts(value, typical)}"
+        case "largest_amount":
+            return f"Its largest transfer is {_amounts(value, typical)}"
+        case "round_amount_share":
+            return f"{_share(value, typical)} are round thousands"
+        case "just_below_50k_share":
+            return f"{_share(value, typical)} are just below Rs 50,000"
+        case "large_transfer_share":
+            return f"{_share(value, typical)} are of Rs 1,00,000 or more"
+        case "upi_share" | "imps_share" | "neft_share" | "card_share":
+            name = {"card_share": "card"}.get(feature, feature.split("_")[0].upper())
+            return f"{_share(value, typical)} go by {name}"
     raise ValueError(f"no label for feature {feature!r}")  # pragma: no cover - guarded by config
 
 
@@ -353,19 +439,23 @@ def explain(
     """Top-k TreeSHAP attributions per account, sorted by |impact|, each with a sentence."""
     k = settings.scoring.max_reasons if max_reasons is None else max_reasons
     names = list(features.columns)
-    typical = features.median(axis=0)
-    values = features.to_numpy(dtype=np.float64)
+    typical = features.median(axis=0).tolist()
+    values = features.to_numpy(dtype=np.float64).tolist()
     phi = contributions[:, : len(names)]
+    # Largest |impact| first; ties go to the alphabetically first feature (stable sort).
+    by_name = np.asarray(sorted(range(len(names)), key=names.__getitem__))
+    ranked = by_name[np.argsort(-np.abs(phi[:, by_name]), axis=1, kind="stable")].tolist()
+    impacts = phi.tolist()
     reasons: list[list[dict[str, Any]]] = []
     for i in range(len(features)):
-        order = sorted(range(len(names)), key=lambda j: (-abs(phi[i, j]), names[j]))
-        picked = [j for j in order if phi[i, j] != 0.0][:k] or order[:1]
+        order = ranked[i]
+        picked = [j for j in order[:k] if impacts[i][j] != 0.0] or order[:1]
         reasons.append(
             [
                 {
                     "feature": names[j],
-                    "impact": float(phi[i, j]),
-                    "label": _label(names[j], float(values[i, j]), float(typical[names[j]])),
+                    "impact": impacts[i][j],
+                    "label": feature_sentence(names[j], values[i][j], typical[j]),
                 }
                 for j in picked
             ]
@@ -542,11 +632,18 @@ def score_accounts(
     if features.empty:
         empty = pd.DataFrame(index=features.index)
         return ScoringResult(empty, (), th, mdl.version)
-    iso = iso_norm if reuse_iso else isolation_scores(features)
-    p_xgb = mdl.predict_proba(features)
+    if reuse_iso:
+        iso = iso_norm
+        p_xgb, contributions = mdl.explained(features)
+    else:
+        # The two models are independent and XGBoost runs outside the GIL, so run them together.
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            explained = pool.submit(mdl.explained, features)
+            iso = isolation_scores(features)
+            p_xgb, contributions = explained.result()
     scores = compute_scores(features, patterns.artifacts.agg, p_xgb, iso, th, pins=pins)
     nodes = pd.concat([features, scores], axis=1)
-    nodes["shap_reasons"] = explain(features, mdl.contributions(features))
+    nodes["shap_reasons"] = explain(features[list(model.feature_order)], contributions)
     rings = build_rings(patterns, nodes)
     ring_of = {a: ring.ring_id for ring in rings for a in ring.account_ids}
     nodes["ring_id"] = pd.Series(
@@ -606,6 +703,7 @@ def _auc(scores: np.ndarray, labels: np.ndarray) -> float:
 
 
 __all__ = [
+    "IsolationModel",
     "ModelLoadError",
     "MuleModel",
     "Ring",
@@ -615,7 +713,10 @@ __all__ = [
     "compute_scores",
     "evaluate",
     "explain",
+    "feature_sentence",
     "featurise",
+    "fit_isolation",
+    "format_minutes",
     "get_model",
     "isolation_scores",
     "load_model",

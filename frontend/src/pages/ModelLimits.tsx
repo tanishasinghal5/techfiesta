@@ -2,10 +2,12 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { useStore, withSession } from "../app/store";
+import { DifficultyTable } from "../components/DifficultyTable";
+import { OutsideTest } from "../components/OutsideTest";
 import { Callout, CapabilityTag, Skeleton, Title } from "../components/ui";
 import { featureLabel, formatCount, formatMs, formatPct } from "../lib/format";
 import { api } from "../services/apiClient";
-import type { Evaluation, ModelInfo } from "../types/api";
+import type { Evaluation, ModelInfo, ShapSummary } from "../types/api";
 import bench from "../generated/benchmark.json";
 
 const ASSUMPTIONS = [
@@ -17,14 +19,19 @@ const ASSUMPTIONS = [
   "Risk flows downstream: an account receiving from a high-risk seed inherits decayed risk (0.5 per hop, 3 hops).",
 ];
 
-function limitations(maxMeasured: number): string[] {
+function limitations(maxMeasured: number, hardRecall: number | null): string[] {
   return [
+    ...(hardRecall === null
+      ? []
+      : [`Well-hidden rings are often missed: on the hard test data the risk score finds ${formatPct(hardRecall * 100, 0)} of the mules.`]),
     "Synthetic data and labels: rings are planted by our generator, so metrics show the method on planted patterns, not real-world accuracy.",
-    "Tuned on small sets (hundreds to a few thousand accounts).",
+    "On RBI Innovation Hub accounts it was not trained on, the risk score finds only about a quarter of the mules. The models would have to be trained on a bank's own labels.",
+    "Case drafts are checked for figures, dates and account names, not for meaning. A person has to read them.",
+    "Tuned on small sets (hundreds to a few thousand accounts). On 50,000 transfers, about 1 in 28 innocent accounts is flagged.",
     "No entity resolution: one person with two ids is two accounts.",
     "Single currency (INR); no FX or cross-border logic.",
-    "Batch, not streaming: each analysis re-reads the whole file.",
-    "Demo authentication only; no roles, audit trail or case assignment.",
+    "Live Watch replays a dataset in time order. It is not connected to a payment stream, and each check re-reads everything that has arrived so far.",
+    "Demo authentication only: the audit trail records what was done and when, but cannot prove who did it.",
     `Scalability measured only up to ${formatCount(maxMeasured)} transactions (see the benchmark below).`,
   ];
 }
@@ -114,6 +121,7 @@ export function ModelLimits() {
   const result = useStore((s) => s.result);
   const [model, setModel] = useState<ModelInfo | null>(null);
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
+  const [shap, setShap] = useState<ShapSummary | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -127,6 +135,9 @@ export function ModelLimits() {
     withSession((sid) => api.evaluation(sid))
       .then((e) => live && setEvaluation(e))
       .catch(() => undefined);
+    withSession((sid) => api.shapSummary(sid))
+      .then((s) => live && setShap(s))
+      .catch(() => undefined);
     return () => {
       live = false;
     };
@@ -135,6 +146,7 @@ export function ModelLimits() {
   const m = evaluation?.metrics ?? null;
   const fmt = (v: number | null | undefined) => (v === null || v === undefined ? "n/a" : v.toFixed(3));
   const maxImp = model ? Math.max(...model.feature_importances.map((f) => f.importance), 0.0001) : 1;
+  const shapMax = Math.max(0.0001, ...(shap?.features ?? []).flatMap((f) => [f.flagged, f.all_accounts]));
   const heldOut = model ? Object.entries(model.held_out_metrics) : [];
 
   return (
@@ -160,10 +172,11 @@ export function ModelLimits() {
               {[
                 ["Name / version", <span className="font-data">{model.model_version}</span>],
                 ["Algorithm", model.algorithm],
-                ["Training data", `${model.training_data}; ${formatCount(model.training_corpus.rows ?? 0)} accounts (${model.training_corpus.positives ?? 0} mule), seeds ${model.training_seeds[0]}–${model.training_seeds[model.training_seeds.length - 1]}`],
+                ["Training data", `${model.training_data}; ${formatCount(model.training_corpus.rows ?? 0)} accounts (${model.training_corpus.positives ?? 0} mule). ${model.training_seeds.length + (model.stealth_training_seeds.easy?.length ?? 0)} easy, ${model.stealth_training_seeds.medium?.length ?? 0} medium and ${model.stealth_training_seeds.hard?.length ?? 0} hard datasets, plus ${formatCount(model.training_corpus.rbih_rows ?? 0)} RBI Innovation Hub accounts (${formatCount(model.training_corpus.rbih_positives ?? 0)} mule)`],
                 ["Label source", model.label_source],
+                ["Analyst verdicts", model.learned_from_verdicts ? `Retrained with ${model.learned_from_verdicts} of them` : "None in this model"],
                 ["Score blend", <span className="font-data text-[14px]">{Object.entries(model.score_weights).map(([k, v]) => `${k}=${v}`).join(" · ")}</span>],
-                ["Features (12)", <span className="font-data text-[13.5px]">{model.feature_order.join(", ")}</span>],
+                [`Features (${model.feature_order.length})`, <span className="font-data text-[13.5px]">{model.feature_order.join(", ")}</span>],
               ].map(([k, v], i) => (
                 <div key={i} className="grid gap-x-4 sm:grid-cols-[140px_1fr] py-2.5">
                   <dt className="text-dim">{k}</dt>
@@ -181,7 +194,7 @@ export function ModelLimits() {
         <section>
           <div className="flex items-center justify-between">
             <div className="caption mb-2">Metrics on the current dataset</div>
-            {evaluation ? <span className="chip">{evaluation.labelled ? "held-out" : "unlabelled"}</span> : null}
+            {evaluation ? <span className="chip">{evaluation.labelled ? (evaluation.held_out ? "held-out" : "not held-out") : "unlabelled"}</span> : null}
           </div>
           {!result ? (
             <div className="text-[15px] text-dim">Run an analysis to see metrics for that dataset.</div>
@@ -209,6 +222,9 @@ export function ModelLimits() {
         </section>
       </div>
 
+      {model ? <DifficultyTable model={model} /> : null}
+      <OutsideTest />
+
       {/* ---------------------------------------------------------------- importances + histogram */}
       <div className="mt-12 grid gap-12 border-t border-line pt-8 lg:grid-cols-2">
         <section>
@@ -231,8 +247,8 @@ export function ModelLimits() {
             <Skeleton className="h-72" />
           )}
           <p className="mt-3 text-[13.5px] text-dim">
-            community_density dominates because planted rings transact mostly inside themselves; real mules mix in normal
-            activity.
+            Training on rings that hide moved the weight from community density, which only works when mules pay nobody else,
+            to how fast and how completely money is passed on.
           </p>
         </section>
         <section>
@@ -248,6 +264,31 @@ export function ModelLimits() {
           )}
         </section>
       </div>
+
+      {/* ---------------------------------------------------------------- SHAP on this dataset */}
+      {result && shap ? (
+        <section className="mt-12 border-t border-line pt-8" aria-labelledby="shap-h">
+          <h2 id="shap-h" className="text-[22px] font-semibold">
+            What moved the scores in this dataset
+          </h2>
+          <p className="mt-2 max-w-3xl text-[15.5px] text-dim">
+            Average size of each signal&apos;s SHAP value, in log-odds, for the {formatCount(shap.flagged_accounts)} flagged accounts. The mark shows the
+            same average over all {formatCount(shap.accounts)} accounts.
+          </p>
+          <ul className="mt-5 grid gap-x-12 gap-y-2.5 lg:grid-cols-2">
+            {shap.features.map((f) => (
+              <li key={f.feature} className="grid grid-cols-[130px_1fr_44px] items-center gap-3 text-[14.5px] sm:grid-cols-[150px_1fr_44px]">
+                <span className="truncate">{featureLabel(f.feature)}</span>
+                <span className="relative h-2.5 rounded-sm bg-line" aria-hidden="true">
+                  <span className="block h-full rounded-sm bg-accent" style={{ width: `${(f.flagged / shapMax) * 100}%` }} />
+                  <span className="absolute -inset-y-1 w-0.5 bg-ink" style={{ left: `${(f.all_accounts / shapMax) * 100}%` }} />
+                </span>
+                <span className="text-right font-data text-[13.5px] tabular text-dim">{f.flagged.toFixed(2)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {/* ---------------------------------------------------------------- held-out table */}
       {heldOut.length ? (
@@ -343,7 +384,7 @@ export function ModelLimits() {
         <section>
           <h2 className="text-[22px] font-semibold">Limitations</h2>
           <ol className="mt-4 space-y-2.5 text-[15.5px]">
-            {limitations(bench.max_measured_transactions).map((a, i) => (
+            {limitations(bench.max_measured_transactions, model?.difficulty_metrics.hard?.model?.recall ?? null).map((a, i) => (
               <li key={a} className="grid grid-cols-[28px_1fr] gap-2">
                 <span className="font-data text-[13px] text-faint">L{i + 1}</span>
                 <span>{a}</span>

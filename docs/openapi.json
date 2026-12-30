@@ -22,6 +22,16 @@
             "title": "Downstream",
             "type": "array"
           },
+          "gnn_flagged": {
+            "title": "Gnn Flagged",
+            "type": "boolean"
+          },
+          "gnn_probability": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Gnn Probability",
+            "type": "number"
+          },
           "inbound_count": {
             "title": "Inbound Count",
             "type": "integer"
@@ -74,10 +84,20 @@
           "inbound_count",
           "outbound_count",
           "upstream",
-          "downstream"
+          "downstream",
+          "gnn_probability",
+          "gnn_flagged"
         ],
         "title": "AccountDetail",
         "type": "object"
+      },
+      "AlertLevel": {
+        "enum": [
+          "EARLY_WARNING",
+          "ALERT"
+        ],
+        "title": "AlertLevel",
+        "type": "string"
       },
       "AnalysisResult": {
         "additionalProperties": false,
@@ -183,6 +203,73 @@
         "title": "AnalyzeRequest",
         "type": "object"
       },
+      "AuditEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "detail": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Detail",
+            "type": "object"
+          },
+          "entry_id": {
+            "title": "Entry Id",
+            "type": "integer"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_id",
+          "at",
+          "actor",
+          "action",
+          "case_id",
+          "subject",
+          "detail"
+        ],
+        "title": "AuditEntry",
+        "type": "object"
+      },
       "Body_upload_api_upload_post": {
         "properties": {
           "dwell_threshold_mins": {
@@ -230,6 +317,642 @@
           "file"
         ],
         "title": "Body_upload_api_upload_post",
+        "type": "object"
+      },
+      "CaseDraft": {
+        "additionalProperties": false,
+        "description": "POST /api/sessions/{sid}/rings/{ring_id}/draft.",
+        "properties": {
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/CaseFact"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "removed": {
+            "items": {
+              "$ref": "#/components/schemas/RemovedSentence"
+            },
+            "title": "Removed",
+            "type": "array"
+          },
+          "ring_id": {
+            "title": "Ring Id",
+            "type": "string"
+          },
+          "seconds": {
+            "minimum": 0.0,
+            "title": "Seconds",
+            "type": "number"
+          },
+          "sentences": {
+            "items": {
+              "$ref": "#/components/schemas/DraftSentence"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ring_id",
+          "label",
+          "model",
+          "seconds",
+          "sentences",
+          "removed",
+          "facts"
+        ],
+        "title": "CaseDraft",
+        "type": "object"
+      },
+      "CaseFact": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "CaseFact",
+        "type": "object"
+      },
+      "CaseOut": {
+        "additionalProperties": false,
+        "description": "A saved case. ``ring_label`` is the ring's label when the case was opened.",
+        "properties": {
+          "account_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Account Ids",
+            "type": "array"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "dataset": {
+            "title": "Dataset",
+            "type": "string"
+          },
+          "dataset_name": {
+            "title": "Dataset Name",
+            "type": "string"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "pattern_type": {
+            "$ref": "#/components/schemas/PatternType"
+          },
+          "ring_label": {
+            "title": "Ring Label",
+            "type": "string"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CaseStatus"
+          },
+          "total_volume": {
+            "title": "Total Volume",
+            "type": "number"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "dataset",
+          "dataset_name",
+          "source_id",
+          "ring_label",
+          "pattern_type",
+          "account_ids",
+          "total_volume",
+          "status",
+          "notes",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CaseOut",
+        "type": "object"
+      },
+      "CaseStatus": {
+        "enum": [
+          "NEW",
+          "UNDER_REVIEW",
+          "ESCALATED",
+          "STR_FILED"
+        ],
+        "title": "CaseStatus",
+        "type": "string"
+      },
+      "CaseUpdate": {
+        "additionalProperties": false,
+        "description": "POST /api/sessions/{sid}/rings/{ring_id}/case. Omitted fields are kept.",
+        "properties": {
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "CaseUpdate",
+        "type": "object"
+      },
+      "CaseWriterStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ready",
+          "model",
+          "problem",
+          "fix"
+        ],
+        "title": "CaseWriterStatus",
+        "type": "object"
+      },
+      "ClearanceOut": {
+        "additionalProperties": false,
+        "description": "GET /api/sessions/{sid}/accounts/{account_id}/clearance.",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "cleared_score": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cleared Score"
+          },
+          "clears_with": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Clears With",
+            "type": "array"
+          },
+          "flag_line": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Flag Line",
+            "type": "number"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "boolean"
+          },
+          "model_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Model Score",
+            "type": "number"
+          },
+          "model_tier": {
+            "$ref": "#/components/schemas/RiskTier"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/SignalChange"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "tipping_point": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipping Point"
+          }
+        },
+        "required": [
+          "account_id",
+          "model_score",
+          "model_tier",
+          "flag_line",
+          "flagged",
+          "signals",
+          "clears_with",
+          "cleared_score",
+          "tipping_point",
+          "summary"
+        ],
+        "title": "ClearanceOut",
+        "type": "object"
+      },
+      "ComplaintHolder": {
+        "additionalProperties": false,
+        "description": "An account holding some of the victim's money when the complaint arrives.",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "arrived_after_secs": {
+            "title": "Arrived After Secs",
+            "type": "integer"
+          },
+          "cumulative_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Cumulative Pct",
+            "type": "number"
+          },
+          "group": {
+            "$ref": "#/components/schemas/HeldGroup"
+          },
+          "held": {
+            "minimum": 0.0,
+            "title": "Held",
+            "type": "number"
+          },
+          "hop": {
+            "title": "Hop",
+            "type": "integer"
+          },
+          "leaves_after_secs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leaves After Secs"
+          },
+          "ring_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ring Id"
+          },
+          "risk_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "risk_tier": {
+            "$ref": "#/components/schemas/RiskTier"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "account_id",
+          "group",
+          "held",
+          "cumulative_pct",
+          "hop",
+          "risk_score",
+          "risk_tier",
+          "role",
+          "ring_id",
+          "arrived_after_secs",
+          "leaves_after_secs"
+        ],
+        "title": "ComplaintHolder",
+        "type": "object"
+      },
+      "ComplaintMove": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "carried": {
+            "minimum": 0.0,
+            "title": "Carried",
+            "type": "number"
+          },
+          "hop": {
+            "title": "Hop",
+            "type": "integer"
+          },
+          "secs_after": {
+            "title": "Secs After",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "transaction_id": {
+            "title": "Transaction Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transaction_id",
+          "source",
+          "target",
+          "carried",
+          "amount",
+          "secs_after",
+          "hop"
+        ],
+        "title": "ComplaintMove",
+        "type": "object"
+      },
+      "ComplaintPoint": {
+        "additionalProperties": false,
+        "description": "Where the money is from this moment until the next point.",
+        "properties": {
+          "cash_out": {
+            "minimum": 0.0,
+            "title": "Cash Out",
+            "type": "number"
+          },
+          "returned": {
+            "minimum": 0.0,
+            "title": "Returned",
+            "type": "number"
+          },
+          "secs_after": {
+            "title": "Secs After",
+            "type": "integer"
+          },
+          "unflagged": {
+            "minimum": 0.0,
+            "title": "Unflagged",
+            "type": "number"
+          },
+          "within_reach": {
+            "minimum": 0.0,
+            "title": "Within Reach",
+            "type": "number"
+          }
+        },
+        "required": [
+          "secs_after",
+          "within_reach",
+          "cash_out",
+          "unflagged",
+          "returned"
+        ],
+        "title": "ComplaintPoint",
+        "type": "object"
+      },
+      "ComplaintTrace": {
+        "additionalProperties": false,
+        "description": "GET /api/sessions/{sid}/complaint.",
+        "properties": {
+          "amount": {
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "beyond_data": {
+            "title": "Beyond Data",
+            "type": "boolean"
+          },
+          "cash_out": {
+            "minimum": 0.0,
+            "title": "Cash Out",
+            "type": "number"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "epoch": {
+            "title": "Epoch",
+            "type": "integer"
+          },
+          "first_account_id": {
+            "title": "First Account Id",
+            "type": "string"
+          },
+          "half_gone_after_secs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Half Gone After Secs"
+          },
+          "holders": {
+            "items": {
+              "$ref": "#/components/schemas/ComplaintHolder"
+            },
+            "title": "Holders",
+            "type": "array"
+          },
+          "moves": {
+            "items": {
+              "$ref": "#/components/schemas/ComplaintMove"
+            },
+            "title": "Moves",
+            "type": "array"
+          },
+          "report_epoch": {
+            "title": "Report Epoch",
+            "type": "integer"
+          },
+          "reported_after_mins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported After Mins"
+          },
+          "returned": {
+            "minimum": 0.0,
+            "title": "Returned",
+            "type": "number"
+          },
+          "ring_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ring Id"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/ComplaintPoint"
+            },
+            "title": "Timeline",
+            "type": "array"
+          },
+          "timeline_truncated": {
+            "title": "Timeline Truncated",
+            "type": "boolean"
+          },
+          "total_moves": {
+            "title": "Total Moves",
+            "type": "integer"
+          },
+          "transaction_id": {
+            "title": "Transaction Id",
+            "type": "string"
+          },
+          "unflagged": {
+            "minimum": 0.0,
+            "title": "Unflagged",
+            "type": "number"
+          },
+          "victim_flagged": {
+            "title": "Victim Flagged",
+            "type": "boolean"
+          },
+          "victim_id": {
+            "title": "Victim Id",
+            "type": "string"
+          },
+          "within_reach": {
+            "minimum": 0.0,
+            "title": "Within Reach",
+            "type": "number"
+          }
+        },
+        "required": [
+          "transaction_id",
+          "victim_id",
+          "victim_flagged",
+          "first_account_id",
+          "ring_id",
+          "amount",
+          "epoch",
+          "channel",
+          "reported_after_mins",
+          "report_epoch",
+          "beyond_data",
+          "within_reach",
+          "cash_out",
+          "unflagged",
+          "returned",
+          "half_gone_after_secs",
+          "holders",
+          "moves",
+          "total_moves",
+          "timeline",
+          "timeline_truncated"
+        ],
+        "title": "ComplaintTrace",
         "type": "object"
       },
       "DataQuality": {
@@ -293,6 +1016,97 @@
           "shared_value"
         ],
         "title": "DeviceLinkOut",
+        "type": "object"
+      },
+      "Disagreement": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "analyst_status": {
+            "$ref": "#/components/schemas/AnalystStatus"
+          },
+          "flagged_by": {
+            "$ref": "#/components/schemas/FlaggedBy"
+          },
+          "gnn_probability": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Gnn Probability",
+            "type": "number"
+          },
+          "is_mule": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Mule"
+          },
+          "ring_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ring Id"
+          },
+          "risk_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "risk_tier": {
+            "$ref": "#/components/schemas/RiskTier"
+          }
+        },
+        "required": [
+          "account_id",
+          "flagged_by",
+          "gnn_probability",
+          "risk_score",
+          "risk_tier",
+          "ring_id",
+          "analyst_status",
+          "is_mule"
+        ],
+        "title": "Disagreement",
+        "type": "object"
+      },
+      "DraftSentence": {
+        "additionalProperties": false,
+        "properties": {
+          "facts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading",
+          "text",
+          "facts"
+        ],
+        "title": "DraftSentence",
         "type": "object"
       },
       "Edge": {
@@ -402,6 +1216,10 @@
         "additionalProperties": false,
         "description": "GET /api/sessions/{sid}/evaluation: metrics against generator labels, when present.",
         "properties": {
+          "held_out": {
+            "title": "Held Out",
+            "type": "boolean"
+          },
           "labelled": {
             "title": "Labelled",
             "type": "boolean"
@@ -448,11 +1266,79 @@
         },
         "required": [
           "labelled",
+          "held_out",
           "source_id",
           "reason",
           "metrics"
         ],
         "title": "EvaluationOut",
+        "type": "object"
+      },
+      "ExplanationOut": {
+        "additionalProperties": false,
+        "description": "GET /api/sessions/{sid}/accounts/{account_id}/shap. ``base_value`` plus every impact is\n``output``; the ``score_steps`` add up to ``risk_score``.",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "base_probability": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Base Probability",
+            "type": "number"
+          },
+          "base_value": {
+            "title": "Base Value",
+            "type": "number"
+          },
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/ShapContribution"
+            },
+            "title": "Contributions",
+            "type": "array"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "output": {
+            "title": "Output",
+            "type": "number"
+          },
+          "probability": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Probability",
+            "type": "number"
+          },
+          "risk_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "score_steps": {
+            "items": {
+              "$ref": "#/components/schemas/ScoreStep"
+            },
+            "title": "Score Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account_id",
+          "model_version",
+          "base_value",
+          "base_probability",
+          "output",
+          "probability",
+          "contributions",
+          "score_steps",
+          "risk_score"
+        ],
+        "title": "ExplanationOut",
         "type": "object"
       },
       "FeatureImportance": {
@@ -516,6 +1402,38 @@
           "summary"
         ],
         "title": "FeedbackResponse",
+        "type": "object"
+      },
+      "FlaggedBy": {
+        "enum": [
+          "GNN",
+          "SCORE"
+        ],
+        "title": "FlaggedBy",
+        "type": "string"
+      },
+      "FoundCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "innocent_flagged": {
+            "title": "Innocent Flagged",
+            "type": "integer"
+          },
+          "mules_found": {
+            "title": "Mules Found",
+            "type": "integer"
+          },
+          "mules_missed": {
+            "title": "Mules Missed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mules_found",
+          "mules_missed",
+          "innocent_flagged"
+        ],
+        "title": "FoundCounts",
         "type": "object"
       },
       "FreezeRequest": {
@@ -617,6 +1535,218 @@
         "title": "FreezeResponse",
         "type": "object"
       },
+      "FreshStart": {
+        "additionalProperties": false,
+        "description": "What POST /api/sessions/{sid}/start-fresh put away.",
+        "properties": {
+          "cases": {
+            "title": "Cases",
+            "type": "integer"
+          },
+          "verdicts": {
+            "title": "Verdicts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cases",
+          "verdicts"
+        ],
+        "title": "FreshStart",
+        "type": "object"
+      },
+      "GraphDbStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ready",
+          "problem",
+          "fix"
+        ],
+        "title": "GraphDbStatus",
+        "type": "object"
+      },
+      "GraphPathAccount": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "account_id",
+          "flagged"
+        ],
+        "title": "GraphPathAccount",
+        "type": "object"
+      },
+      "GraphQueryInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "cypher": {
+            "title": "Cypher",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "question",
+          "cypher"
+        ],
+        "title": "GraphQueryInfo",
+        "type": "object"
+      },
+      "GraphQueryRequest": {
+        "additionalProperties": false,
+        "description": "POST /api/sessions/{sid}/graph-query. ``hours`` is the longest wait between two hops.",
+        "properties": {
+          "hours": {
+            "default": 24.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 168.0,
+            "title": "Hours",
+            "type": "number"
+          },
+          "query_id": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Query Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query_id"
+        ],
+        "title": "GraphQueryRequest",
+        "type": "object"
+      },
+      "GraphQueryResult": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "number"
+          },
+          "load_ms": {
+            "minimum": 0.0,
+            "title": "Load Ms",
+            "type": "number"
+          },
+          "loaded_now": {
+            "title": "Loaded Now",
+            "type": "boolean"
+          },
+          "more": {
+            "title": "More",
+            "type": "boolean"
+          },
+          "query_id": {
+            "title": "Query Id",
+            "type": "string"
+          },
+          "query_ms": {
+            "minimum": 0.0,
+            "title": "Query Ms",
+            "type": "number"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/GraphQueryRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query_id",
+          "hours",
+          "loaded_now",
+          "load_ms",
+          "query_ms",
+          "columns",
+          "rows",
+          "more"
+        ],
+        "title": "GraphQueryResult",
+        "type": "object"
+      },
+      "GraphQueryRow": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "items": {
+              "$ref": "#/components/schemas/GraphPathAccount"
+            },
+            "title": "Path",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "path",
+          "values"
+        ],
+        "title": "GraphQueryRow",
+        "type": "object"
+      },
       "HealthResponse": {
         "additionalProperties": false,
         "description": "Body of GET /api/health (Section 2.6).",
@@ -640,6 +1770,696 @@
           "uptime_s"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "HeldGroup": {
+        "description": "Where the victim's money is: see ``services/complaint.py``.",
+        "enum": [
+          "within_reach",
+          "cash_out",
+          "unflagged",
+          "returned"
+        ],
+        "title": "HeldGroup",
+        "type": "string"
+      },
+      "Integrations": {
+        "additionalProperties": false,
+        "description": "GET /api/integrations: the optional services on this machine.",
+        "properties": {
+          "case_writer": {
+            "$ref": "#/components/schemas/CaseWriterStatus"
+          },
+          "graph_db": {
+            "$ref": "#/components/schemas/GraphDbStatus"
+          },
+          "graph_queries": {
+            "items": {
+              "$ref": "#/components/schemas/GraphQueryInfo"
+            },
+            "title": "Graph Queries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_writer",
+          "graph_db",
+          "graph_queries"
+        ],
+        "title": "Integrations",
+        "type": "object"
+      },
+      "LabelledComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "gnn": {
+            "$ref": "#/components/schemas/FoundCounts"
+          },
+          "mules": {
+            "title": "Mules",
+            "type": "integer"
+          },
+          "score": {
+            "$ref": "#/components/schemas/FoundCounts"
+          }
+        },
+        "required": [
+          "mules",
+          "score",
+          "gnn"
+        ],
+        "title": "LabelledComparison",
+        "type": "object"
+      },
+      "LearningReport": {
+        "additionalProperties": false,
+        "description": "How a candidate compared with the model that was active at the time.",
+        "properties": {
+          "compared_with": {
+            "title": "Compared With",
+            "type": "string"
+          },
+          "confirmed_fraud": {
+            "title": "Confirmed Fraud",
+            "type": "integer"
+          },
+          "gate": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "title": "Gate",
+            "type": "object"
+          },
+          "gate_seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Gate Seeds",
+            "type": "array"
+          },
+          "groups": {
+            "title": "Groups",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "verdict_loss": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Verdict Loss",
+            "type": "object"
+          },
+          "verdicts": {
+            "title": "Verdicts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "verdicts",
+          "confirmed_fraud",
+          "groups",
+          "compared_with",
+          "verdict_loss",
+          "gate",
+          "gate_seeds",
+          "reason"
+        ],
+        "title": "LearningReport",
+        "type": "object"
+      },
+      "LearningStatus": {
+        "additionalProperties": false,
+        "description": "GET /api/learning.",
+        "properties": {
+          "active_version": {
+            "title": "Active Version",
+            "type": "string"
+          },
+          "blocked_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked Reason"
+          },
+          "confirmed_fraud": {
+            "title": "Confirmed Fraud",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "false_positives": {
+            "title": "False Positives",
+            "type": "integer"
+          },
+          "min_verdicts": {
+            "title": "Min Verdicts",
+            "type": "integer"
+          },
+          "running": {
+            "title": "Running",
+            "type": "boolean"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/ModelRun"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "shipped_version": {
+            "title": "Shipped Version",
+            "type": "string"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          }
+        },
+        "required": [
+          "active_version",
+          "shipped_version",
+          "confirmed_fraud",
+          "false_positives",
+          "min_verdicts",
+          "running",
+          "stage",
+          "error",
+          "blocked_reason",
+          "runs"
+        ],
+        "title": "LearningStatus",
+        "type": "object"
+      },
+      "LiveAccount": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "risk_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "risk_score"
+        ],
+        "title": "LiveAccount",
+        "type": "object"
+      },
+      "LiveAlert": {
+        "additionalProperties": false,
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/LiveAccount"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "alert_id": {
+            "title": "Alert Id",
+            "type": "string"
+          },
+          "at_alert": {
+            "$ref": "#/components/schemas/LiveSnapshot"
+          },
+          "avg_risk_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Avg Risk Score",
+            "type": "number"
+          },
+          "cycle_paths": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Cycle Paths",
+            "type": "array"
+          },
+          "fired_epoch": {
+            "title": "Fired Epoch",
+            "type": "integer"
+          },
+          "fired_step": {
+            "title": "Fired Step",
+            "type": "integer"
+          },
+          "first_transfer_epoch": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Transfer Epoch"
+          },
+          "level": {
+            "$ref": "#/components/schemas/AlertLevel"
+          },
+          "now": {
+            "$ref": "#/components/schemas/LiveSnapshot"
+          },
+          "pattern_type": {
+            "$ref": "#/components/schemas/PatternType"
+          },
+          "transfers": {
+            "items": {
+              "$ref": "#/components/schemas/LiveRingTransfer"
+            },
+            "title": "Transfers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "alert_id",
+          "level",
+          "pattern_type",
+          "avg_risk_score",
+          "active",
+          "fired_step",
+          "fired_epoch",
+          "first_transfer_epoch",
+          "at_alert",
+          "now",
+          "accounts",
+          "transfers",
+          "cycle_paths"
+        ],
+        "title": "LiveAlert",
+        "type": "object"
+      },
+      "LiveRingScore": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert Id"
+          },
+          "held_at_alert": {
+            "minimum": 0.0,
+            "title": "Held At Alert",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "moved_after_alert": {
+            "minimum": 0.0,
+            "title": "Moved After Alert",
+            "type": "number"
+          },
+          "moved_after_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Moved After Pct",
+            "type": "number"
+          },
+          "pattern_type": {
+            "$ref": "#/components/schemas/PatternType"
+          },
+          "ring_id": {
+            "title": "Ring Id",
+            "type": "string"
+          },
+          "total_volume": {
+            "minimum": 0.0,
+            "title": "Total Volume",
+            "type": "number"
+          },
+          "transfers_before_alert": {
+            "title": "Transfers Before Alert",
+            "type": "integer"
+          },
+          "transfers_total": {
+            "title": "Transfers Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ring_id",
+          "label",
+          "pattern_type",
+          "alert_id",
+          "transfers_total",
+          "transfers_before_alert",
+          "total_volume",
+          "moved_after_alert",
+          "moved_after_pct",
+          "held_at_alert"
+        ],
+        "title": "LiveRingScore",
+        "type": "object"
+      },
+      "LiveRingTransfer": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "epoch": {
+            "title": "Epoch",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "amount",
+          "epoch"
+        ],
+        "title": "LiveRingTransfer",
+        "type": "object"
+      },
+      "LiveScorecard": {
+        "additionalProperties": false,
+        "description": "Hindsight, once every transfer is in: rings of the complete analysis against the alerts.",
+        "properties": {
+          "alerts_fired": {
+            "title": "Alerts Fired",
+            "type": "integer"
+          },
+          "alerts_not_confirmed": {
+            "title": "Alerts Not Confirmed",
+            "type": "integer"
+          },
+          "rings": {
+            "items": {
+              "$ref": "#/components/schemas/LiveRingScore"
+            },
+            "title": "Rings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rings",
+          "alerts_fired",
+          "alerts_not_confirmed"
+        ],
+        "title": "LiveScorecard",
+        "type": "object"
+      },
+      "LiveSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "accounts": {
+            "title": "Accounts",
+            "type": "integer"
+          },
+          "held": {
+            "minimum": 0.0,
+            "title": "Held",
+            "type": "number"
+          },
+          "held_outside": {
+            "minimum": 0.0,
+            "title": "Held Outside",
+            "type": "number"
+          },
+          "moved": {
+            "minimum": 0.0,
+            "title": "Moved",
+            "type": "number"
+          },
+          "transfers": {
+            "title": "Transfers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accounts",
+          "transfers",
+          "moved",
+          "held",
+          "held_outside"
+        ],
+        "title": "LiveSnapshot",
+        "type": "object"
+      },
+      "LiveStart": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_size": {
+            "title": "Batch Size",
+            "type": "integer"
+          },
+          "burst_size": {
+            "title": "Burst Size",
+            "type": "integer"
+          },
+          "burst_window_secs": {
+            "title": "Burst Window Secs",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "steps_total": {
+            "title": "Steps Total",
+            "type": "integer"
+          },
+          "time_bounds": {
+            "$ref": "#/components/schemas/TimeBounds"
+          },
+          "total_transactions": {
+            "title": "Total Transactions",
+            "type": "integer"
+          },
+          "warmup_transactions": {
+            "title": "Warmup Transactions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "steps_total",
+          "total_transactions",
+          "warmup_transactions",
+          "batch_size",
+          "burst_size",
+          "burst_window_secs",
+          "time_bounds"
+        ],
+        "title": "LiveStart",
+        "type": "object"
+      },
+      "LiveStartRequest": {
+        "additionalProperties": false,
+        "description": "POST /api/live: replay the transactions of an analysed session.",
+        "properties": {
+          "session_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Session Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id"
+        ],
+        "title": "LiveStartRequest",
+        "type": "object"
+      },
+      "LiveStepRequest": {
+        "additionalProperties": false,
+        "description": "POST /api/live/{run_id}/step. ``step`` is the 1-based check to run; repeating the last one\nis safe and returns the same result.",
+        "properties": {
+          "step": {
+            "minimum": 1.0,
+            "title": "Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "title": "LiveStepRequest",
+        "type": "object"
+      },
+      "LiveTick": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/LiveAlert"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "clock_epoch": {
+            "title": "Clock Epoch",
+            "type": "integer"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "flagged_accounts": {
+            "title": "Flagged Accounts",
+            "type": "integer"
+          },
+          "new_transfers": {
+            "items": {
+              "$ref": "#/components/schemas/LiveTransfer"
+            },
+            "title": "New Transfers",
+            "type": "array"
+          },
+          "processed": {
+            "title": "Processed",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "scorecard": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveScorecard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          },
+          "steps_total": {
+            "title": "Steps Total",
+            "type": "integer"
+          },
+          "total_transactions": {
+            "title": "Total Transactions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "step",
+          "steps_total",
+          "processed",
+          "total_transactions",
+          "clock_epoch",
+          "done",
+          "flagged_accounts",
+          "new_transfers",
+          "alerts",
+          "scorecard"
+        ],
+        "title": "LiveTick",
+        "type": "object"
+      },
+      "LiveTransfer": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "epoch": {
+            "title": "Epoch",
+            "type": "integer"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "amount",
+          "epoch",
+          "id",
+          "flagged"
+        ],
+        "title": "LiveTransfer",
         "type": "object"
       },
       "Metrics": {
@@ -743,6 +2563,36 @@
             "title": "Algorithm",
             "type": "string"
           },
+          "difficulty_metrics": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              "type": "object"
+            },
+            "title": "Difficulty Metrics",
+            "type": "object"
+          },
+          "difficulty_seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Difficulty Seeds",
+            "type": "array"
+          },
           "feature_importances": {
             "items": {
               "$ref": "#/components/schemas/FeatureImportance"
@@ -756,6 +2606,10 @@
             },
             "title": "Feature Order",
             "type": "array"
+          },
+          "gnn_version": {
+            "title": "Gnn Version",
+            "type": "string"
           },
           "held_out_metrics": {
             "additionalProperties": {
@@ -792,6 +2646,10 @@
             "title": "Label Source",
             "type": "string"
           },
+          "learned_from_verdicts": {
+            "title": "Learned From Verdicts",
+            "type": "integer"
+          },
           "methods": {
             "additionalProperties": {
               "additionalProperties": {
@@ -827,6 +2685,16 @@
             "title": "Score Weights",
             "type": "object"
           },
+          "stealth_training_seeds": {
+            "additionalProperties": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Stealth Training Seeds",
+            "type": "object"
+          },
           "training_corpus": {
             "additionalProperties": {
               "type": "integer"
@@ -856,13 +2724,51 @@
           "training_seeds",
           "held_out_seeds",
           "held_out_metrics",
+          "stealth_training_seeds",
+          "difficulty_seeds",
+          "gnn_version",
+          "difficulty_metrics",
           "label_source",
           "training_data",
           "score_weights",
           "note",
+          "learned_from_verdicts",
           "methods"
         ],
         "title": "ModelInfo",
+        "type": "object"
+      },
+      "ModelRun": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "promoted": {
+            "title": "Promoted",
+            "type": "boolean"
+          },
+          "report": {
+            "$ref": "#/components/schemas/LearningReport"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "version",
+          "created_at",
+          "promoted",
+          "report"
+        ],
+        "title": "ModelRun",
         "type": "object"
       },
       "NeighbourOut": {
@@ -1197,6 +3103,53 @@
         "title": "PresetInfo",
         "type": "object"
       },
+      "RemovedSentence": {
+        "additionalProperties": false,
+        "properties": {
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading",
+          "text",
+          "reason"
+        ],
+        "title": "RemovedSentence",
+        "type": "object"
+      },
+      "RingClearanceOut": {
+        "additionalProperties": false,
+        "description": "GET /api/sessions/{sid}/rings/{ring_id}/clearance.",
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/ClearanceOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "ring_id": {
+            "title": "Ring Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ring_id",
+          "accounts"
+        ],
+        "title": "RingClearanceOut",
+        "type": "object"
+      },
       "RingFreezeOut": {
         "additionalProperties": false,
         "properties": {
@@ -1355,6 +3308,179 @@
         "title": "ScorePropagationParams",
         "type": "object"
       },
+      "ScoreStep": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "points"
+        ],
+        "title": "ScoreStep",
+        "type": "object"
+      },
+      "SecondOpinion": {
+        "additionalProperties": false,
+        "description": "GET /api/sessions/{sid}/second-opinion.",
+        "properties": {
+          "algorithm": {
+            "title": "Algorithm",
+            "type": "string"
+          },
+          "both": {
+            "title": "Both",
+            "type": "integer"
+          },
+          "disagreements": {
+            "items": {
+              "$ref": "#/components/schemas/Disagreement"
+            },
+            "title": "Disagreements",
+            "type": "array"
+          },
+          "gnn_only": {
+            "title": "Gnn Only",
+            "type": "integer"
+          },
+          "labels": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LabelledComparison"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "layers": {
+            "title": "Layers",
+            "type": "integer"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "neither": {
+            "title": "Neither",
+            "type": "integer"
+          },
+          "parameters": {
+            "title": "Parameters",
+            "type": "integer"
+          },
+          "score_only": {
+            "title": "Score Only",
+            "type": "integer"
+          },
+          "threshold": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Threshold",
+            "type": "number"
+          },
+          "total_disagreements": {
+            "title": "Total Disagreements",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model_version",
+          "algorithm",
+          "threshold",
+          "layers",
+          "parameters",
+          "both",
+          "score_only",
+          "gnn_only",
+          "neither",
+          "disagreements",
+          "total_disagreements",
+          "labels"
+        ],
+        "title": "SecondOpinion",
+        "type": "object"
+      },
+      "SessionCases": {
+        "additionalProperties": false,
+        "description": "GET /api/sessions/{sid}/cases: ring id -> its saved case (rings without one are absent).",
+        "properties": {
+          "cases": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CaseOut"
+            },
+            "title": "Cases",
+            "type": "object"
+          }
+        },
+        "required": [
+          "cases"
+        ],
+        "title": "SessionCases",
+        "type": "object"
+      },
+      "ShapContribution": {
+        "additionalProperties": false,
+        "properties": {
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "impact": {
+            "title": "Impact",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature",
+          "value",
+          "impact",
+          "label"
+        ],
+        "title": "ShapContribution",
+        "type": "object"
+      },
+      "ShapFeatureMean": {
+        "additionalProperties": false,
+        "properties": {
+          "all_accounts": {
+            "minimum": 0.0,
+            "title": "All Accounts",
+            "type": "number"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "flagged": {
+            "minimum": 0.0,
+            "title": "Flagged",
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature",
+          "all_accounts",
+          "flagged"
+        ],
+        "title": "ShapFeatureMean",
+        "type": "object"
+      },
       "ShapReason": {
         "additionalProperties": false,
         "properties": {
@@ -1379,6 +3505,34 @@
         "title": "ShapReason",
         "type": "object"
       },
+      "ShapSummary": {
+        "additionalProperties": false,
+        "description": "GET /api/sessions/{sid}/shap: mean absolute SHAP value per feature.",
+        "properties": {
+          "accounts": {
+            "title": "Accounts",
+            "type": "integer"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/ShapFeatureMean"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "flagged_accounts": {
+            "title": "Flagged Accounts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accounts",
+          "flagged_accounts",
+          "features"
+        ],
+        "title": "ShapSummary",
+        "type": "object"
+      },
       "SharedType": {
         "enum": [
           "DEVICE",
@@ -1386,6 +3540,57 @@
         ],
         "title": "SharedType",
         "type": "string"
+      },
+      "SignalChange": {
+        "additionalProperties": false,
+        "description": "One behaviour, and the score the account would have if it looked typical.",
+        "properties": {
+          "clears": {
+            "title": "Clears",
+            "type": "boolean"
+          },
+          "current": {
+            "title": "Current",
+            "type": "string"
+          },
+          "drop": {
+            "title": "Drop",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "score_if_typical": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score If Typical",
+            "type": "number"
+          },
+          "tier_if_typical": {
+            "$ref": "#/components/schemas/RiskTier"
+          },
+          "typical": {
+            "title": "Typical",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "current",
+          "typical",
+          "score_if_typical",
+          "drop",
+          "tier_if_typical",
+          "clears"
+        ],
+        "title": "SignalChange",
+        "type": "object"
       },
       "Summary": {
         "additionalProperties": false,
@@ -1873,6 +4078,16 @@
             },
             "description": "Unknown preset or session"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
           "413": {
             "content": {
               "application/json": {
@@ -1900,6 +4115,129 @@
         ]
       }
     },
+    "/api/audit": {
+      "get": {
+        "description": "The append-only audit trail, newest first.",
+        "operationId": "get_audit_api_audit_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AuditEntry"
+                  },
+                  "title": "Response Get Audit Api Audit Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Audit",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/cases": {
+      "get": {
+        "description": "Saved cases of every dataset, most recently changed first.",
+        "operationId": "get_cases_api_cases_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseOut"
+                  },
+                  "title": "Response Get Cases Api Cases Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Cases",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "health_api_health_get",
@@ -1918,6 +4256,331 @@
         "summary": "Health",
         "tags": [
           "system"
+        ]
+      }
+    },
+    "/api/integrations": {
+      "get": {
+        "description": "Whether Ollama and Neo4j are ready on this machine, and what to run if not.",
+        "operationId": "get_integrations_api_integrations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Integrations"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Integrations",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/learning": {
+      "get": {
+        "description": "The active model, the saved verdicts and every retraining so far.",
+        "operationId": "get_learning_api_learning_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Learning",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/learning/revert": {
+      "post": {
+        "description": "Return to the shipped model. New analyses use it from now on.",
+        "operationId": "revert_model_api_learning_revert_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Revert Model",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/learning/train": {
+      "post": {
+        "description": "Train and test a candidate in the background; poll GET /api/learning for the outcome.",
+        "operationId": "start_training_api_learning_train_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Start Training",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/live": {
+      "post": {
+        "description": "Start replaying a session's transactions; no check has run yet.",
+        "operationId": "start_live_api_live_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveStart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Start Live",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/live/{run_id}/step": {
+      "post": {
+        "description": "Let the next batch of transfers arrive and re-run the analysis on everything so far.",
+        "operationId": "step_live_api_live__run_id__step_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveStepRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveTick"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Step Live",
+        "tags": [
+          "analysis"
         ]
       }
     },
@@ -1945,7 +4608,7 @@
     },
     "/api/presets": {
       "get": {
-        "description": "The 4 bundled demo datasets.",
+        "description": "The bundled demo datasets.",
         "operationId": "get_presets_api_presets_get",
         "responses": {
           "200": {
@@ -2018,6 +4681,16 @@
             },
             "description": "Unknown preset or session"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
           "413": {
             "content": {
               "application/json": {
@@ -2040,6 +4713,357 @@
           }
         },
         "summary": "Get Account",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/accounts/{account_id}/clearance": {
+      "get": {
+        "description": "What would clear this account: its score with one behaviour changed at a time.",
+        "operationId": "get_clearance_api_sessions__session_id__accounts__account_id__clearance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClearanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Clearance",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/accounts/{account_id}/shap": {
+      "get": {
+        "description": "Every SHAP value behind one account's score, from the average account to its own score.",
+        "operationId": "get_shap_api_sessions__session_id__accounts__account_id__shap_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplanationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Shap",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/cases": {
+      "get": {
+        "description": "The saved case of each ring in this analysis.",
+        "operationId": "get_session_cases_api_sessions__session_id__cases_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionCases"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Session Cases",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/complaint": {
+      "get": {
+        "description": "Follow a reported transfer forward: where the money is now and which accounts to hold.",
+        "operationId": "get_complaint_api_sessions__session_id__complaint_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "transaction_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Transaction Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reported_after_mins",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 43200,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reported After Mins"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintTrace"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Complaint",
         "tags": [
           "analysis"
         ]
@@ -2082,6 +5106,16 @@
               }
             },
             "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
           },
           "413": {
             "content": {
@@ -2158,6 +5192,16 @@
             },
             "description": "Unknown preset or session"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
           "413": {
             "content": {
               "application/json": {
@@ -2180,6 +5224,101 @@
           }
         },
         "summary": "Feedback",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/graph-query": {
+      "post": {
+        "description": "Run one of the listed Cypher queries in Neo4j, copying the network there if needed.",
+        "operationId": "graph_query_api_sessions__session_id__graph_query_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GraphQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphQueryResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The local service is not ready"
+          }
+        },
+        "summary": "Graph Query",
         "tags": [
           "analysis"
         ]
@@ -2245,6 +5384,16 @@
               }
             },
             "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
           },
           "413": {
             "content": {
@@ -2368,6 +5517,16 @@
             },
             "description": "Unknown preset or session"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
           "413": {
             "content": {
               "application/json": {
@@ -2475,6 +5634,16 @@
             },
             "description": "Unknown preset or session"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
           "413": {
             "content": {
               "application/json": {
@@ -2497,6 +5666,434 @@
           }
         },
         "summary": "Get Propagation",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/rings/{ring_id}/case": {
+      "post": {
+        "description": "Open the ring's case or update its status and notes. Every change is audited.",
+        "operationId": "save_case_api_sessions__session_id__rings__ring_id__case_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ring_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Ring Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Save Case",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/rings/{ring_id}/clearance": {
+      "get": {
+        "description": "``clearance`` for every account of a ring, riskiest first (used by the STR PDF).",
+        "operationId": "get_ring_clearance_api_sessions__session_id__rings__ring_id__clearance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ring_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Ring Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RingClearanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Ring Clearance",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/rings/{ring_id}/draft": {
+      "post": {
+        "description": "Draft the ring's case summary with the local language model, checked against the facts.",
+        "operationId": "draft_case_api_sessions__session_id__rings__ring_id__draft_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ring_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Ring Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The local service is not ready"
+          }
+        },
+        "summary": "Draft Case",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/second-opinion": {
+      "get": {
+        "description": "The graph neural network's flags against the app's own, account by account.",
+        "operationId": "get_second_opinion_api_sessions__session_id__second_opinion_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondOpinion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Second Opinion",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/shap": {
+      "get": {
+        "description": "Which signals moved the scores most in this dataset (mean absolute SHAP value).",
+        "operationId": "get_shap_summary_api_sessions__session_id__shap_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShapSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Get Shap Summary",
         "tags": [
           "analysis"
         ]
@@ -2550,6 +6147,16 @@
             },
             "description": "Unknown preset or session"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
           "413": {
             "content": {
               "application/json": {
@@ -2572,6 +6179,81 @@
           }
         },
         "summary": "Simulate Freeze",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/sessions/{session_id}/start-fresh": {
+      "post": {
+        "description": "Archive this dataset's cases and withdraw its verdicts. Analyse again to see the effect.",
+        "operationId": "start_fresh_api_sessions__session_id__start_fresh_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreshStart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Upload over the size cap"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid body or CSV"
+          }
+        },
+        "summary": "Start Fresh",
         "tags": [
           "analysis"
         ]
@@ -2611,6 +6293,16 @@
               }
             },
             "description": "Unknown preset or session"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Out-of-order request"
           },
           "413": {
             "content": {

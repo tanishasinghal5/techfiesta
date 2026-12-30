@@ -2,7 +2,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 
 import { Link, navigate, pageHref, patchQuery, useRoute } from "../app/router";
-import { CASE_STATUSES, caseKey, setCase, sourceLabel, useStore, type CaseStatus } from "../app/store";
+import { CASE_STATUSES, saveCase, sourceLabel, useStore, type CaseStatus } from "../app/store";
 import { IconBolt, IconCaret, IconDevice, IconLoop, IconSearch } from "../components/icons";
 import { RingSketch } from "../components/RingSketch";
 import { SequenceStrip, bucketEdges, type Bar } from "../components/SequenceStrip";
@@ -159,7 +159,6 @@ function AlertsFeed({ alerts }: { alerts: AlertItem[] }) {
 }
 
 function RingsTable({ result }: { result: AnalysisResult }) {
-  const source = useStore((s) => s.source);
   const cases = useStore((s) => s.cases);
   const [open, setOpen] = useState<string | null>(null);
   if (!result.rings.length) return <div className="py-8 text-dim">No fraud rings at these thresholds.</div>;
@@ -183,8 +182,7 @@ function RingsTable({ result }: { result: AnalysisResult }) {
         {[...result.rings]
           .sort((a, b) => b.avg_risk_score - a.avg_risk_score)
           .map((r) => {
-            const key = caseKey(source, r.ring_id);
-            const status = cases[key]?.status ?? "NEW";
+            const status = cases[r.ring_id]?.status ?? "NEW";
             const isOpen = open === r.ring_id;
             return (
               <Fragment key={r.ring_id}>
@@ -213,7 +211,7 @@ function RingsTable({ result }: { result: AnalysisResult }) {
                       className="select h-8 text-[14px]"
                       aria-label={`Case status for ${r.label}`}
                       value={status}
-                      onChange={(e) => setCase(key, { status: e.target.value as CaseStatus })}
+                      onChange={(e) => void saveCase(r.ring_id, { status: e.target.value as CaseStatus })}
                     >
                       {CASE_STATUSES.map((c) => (
                         <option key={c.id} value={c.id}>

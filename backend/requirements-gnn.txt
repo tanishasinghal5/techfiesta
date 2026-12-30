@@ -1,0 +1,5 @@
+# Only for retraining the graph neural network (python -m app.data.train_gnn).
+# The app itself runs the trained network with NumPy and does not need these.
+-r requirements.txt
+torch==2.13.0  # torch-geometric 2.8.1 fails to import on torch 2.16 (torch.jit.script was removed)
+torch-geometric==2.8.1

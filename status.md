@@ -2,7 +2,7 @@
 - **Project:** MuleTrace AI | **Plan version:** 2.0 (`docs/MuleTrace_AI_Spec_v2.0.docx`)
 - **End Goal:** Production-ready, zero-cost money-mule & layered-transaction detection platform
   (recall >= 0.90, FPR <= 0.10, <= 1.5 s warm for 5,000 txns).
-- **Environment mode:** A (Claude Code in a cloud container; commits pushed to GitHub every step)        **Last updated:** 2026-12-19 09:40 UTC
+- **Environment mode:** A (Claude Code in a cloud container; commits pushed to GitHub every step)        **Last updated:** 2026-12-27 17:00 UTC
 
 ## Overall Progress
 - **Completion:** 100%   |   **Current phase:** Complete (v1.0.0)
@@ -483,12 +483,138 @@
   xgboost 3.4.1, pandas 3.1.2, numpy 2.5.5, Faker 40.83.0; dev: pytest 9.2.0, pytest-cov 7.1.0,
   httpx2 2.18.1, ruff 0.17.8.
 
+## v1.3 (2026-12-27): four features on top of v1.2
+Requested by tanisha: "add the extra features that you'd recommended earlier".
+1. Harder test data: `STEALTH_LEVELS` in the generator, `rules_baseline.py`, retrained model
+   `mule-xgb-2.0.0` (v1 kept as `xgb_mule_model_v1.json`), accuracy by difficulty.
+2. Live Watch: `live.py`, `/app/live`.
+3. What would clear this account: `counterfactual.py`, account drawer, STR PDF section 4.
+4. Cases & Learning: `case_store.py` (SQLite), `learning.py`, `/app/cases`, preset Delivery riders.
+
+### v1.3 decisions
+- Seeds have one job each: train 101-112, 201-230; choose settings 401-406; learning gate 501-506;
+  report 7/8/9, 301-310, 42. No evaluation seed is used for training.
+- Trees 80 x depth 4 -> 150 x depth 5 and no class weighting, chosen on seeds 401-406.
+- **Trade-off:** finding hidden rings (hard level 0% -> 57% of mules) adds false flags on easy data
+  (combined_demo 0 -> 6 of 383 innocent accounts). Still inside AC-2 (recall 1.000, FPR 0.016).
+  Expected values in tests and verify.cjs that quote v1.2 model outputs were updated for this.
+- `test_nfr01_scoring_2500_accounts_under_250ms` became marginal with the larger model (240-280 ms).
+  The limit was kept: the Isolation Forest and XGBoost now run side by side in `score_accounts`
+  (about 200 ms, identical scores).
+- Live alerts: any new ring raises an early warning, a known shape makes it an alert. On validation
+  seeds, waiting for a known shape caught 22 of 24 rings and warning on all caught 24 of 24.
+- A verdict weighs as much as 3 synthetic accounts (best F1 of 1, 3, 10, 30, 100 on seeds 401-406).
+- Promotion rule: better log loss on held-out verdict groups, F1 not lower and FPR not higher on
+  the gate. It was fixed before any result was seen and not changed after it turned down correct
+  verdicts on Combined and five other mixes of the presets. Delivery riders was then added as a
+  kind of honest business the model had not seen; there it is promoted (F1 0.799 -> 0.803).
+- Model & Limits metrics ignore analyst verdicts, and say "not held-out" if the active model
+  learned from the dataset on screen.
+- v1.2 notes in `localStorage` are offered, not imported: ring letters may differ in v1.3.
+
+### v1.3 results
+Backend 247 passed; Vitest 74 passed; `npm run build` and ruff clean; browser checks 32/32, 0
+console errors. Phone width (390 px) checked for the two new pages.
+
+## v1.4 (2026-12-27): new tech stack
+Requested by tanisha: "add the new tech stack to the prototype too" (real bank data, graph neural
+network, SHAP, local AI investigator, graph database).
+1. Graph neural network: `gnn.py` (NumPy inference), `train_gnn.py` (PyTorch Geometric),
+   `second_opinion.py`, `/app/opinion`.
+2. SHAP: `shap_view.py`, all 12 values in the account drawer, dataset averages in Model & Limits.
+3. Case writer: `case_writer.py` (Ollama, llama3.2:3b), Response Desk.
+4. Graph database: `graph_db.py` (Neo4j), Trace & Taint.
+5. RBI Innovation Hub mule dataset: done after PR #5, see "v1.4 external test" below.
+
+### v1.4 decisions
+- The GNN gives an opinion and does not touch scores, tiers or rings. The spec formula stays.
+- GNN inputs are exactly the 12 XGBoost features. Total money in and out was removed: with it even
+  XGBoost reached 0.997 average precision on validation, because planted rings move larger sums.
+- Validation average precision (seeds 401-406): features only MLP 0.837, XGBoost 0.878, XGBoost with
+  neighbour averages 0.981, GNN 0.987-0.992. Three restarts; best on validation ships. Flag
+  threshold 0.22 chosen on the same seeds. Seeds 301-310 were used for the report only.
+- Inference in NumPy, so the Mac needs no PyTorch and no second OpenMP runtime next to XGBoost's.
+- torch is pinned to 2.13.0 for training: torch-geometric 2.8.1 does not import on torch 2.16.
+- Neo4j rather than an embedded database: it is what was asked for and it has its own browser UI.
+  Hop timing uses `allReduce` (Cypher 25), which cut the loop query from about 3 s to 40 ms.
+- The language model writes per section and is checked against that section's facts only. An earlier
+  version let it cite facts itself; it cited all of them, which made the check weak.
+
+### v1.4 results
+Backend: 291 tests at PR #5, all pass: 286 in the normal environment, plus 4 Neo4j tests against Neo4j
+2026.11 community and 1 PyTorch parity test in the training environment. Vitest 78 passed, ruff and build
+clean, browser checks 36/36 with 0 console errors, using a real Neo4j and a real llama3.2:3b (43 to 57 s per draft on
+3 CPU cores without a GPU). Not run on macOS.
+
+### v1.4 external test (2026-12-27)
+- `scripts/benchmark_rbih.py`, results in `docs/rbih.json`, shown on Model & Limits. The data is not
+  in the repository (16 GB, CC BY-NC-SA 4.0).
+- The publisher's Kaggle page calls the data synthetic, the paper (arXiv 2610.21314) treats it as
+  real. We follow the publisher and never call it real bank data.
+- Shipped models: AUC 0.48 (score) and 0.46 (GNN), no better than guessing. Retrained: XGBoost 0.70,
+  GNN 0.77, XGBoost with plain amount and channel signals added 0.79.
+- A first run was thrown away: the last transaction file repeats accounts from the other files, so
+  histories were cut and accounts sat in both training and test. Histories are now merged first.
+- The test accounts were scored in that first run and once more while the script was written. No
+  setting was tuned on them. The retrained GNN has one random start, not three.
+- Nothing in the shipped models changed. Adding amount and channel signals, or retraining on this
+  data, would change the 12-signal spec and is a decision for tanisha.
+
+## v1.5 (2026-12-27): victim complaint and demo script
+Requested by tanisha: start from a victim's complaint, then update the 3-minute demo script.
+1. `complaint.py`, `GET /api/sessions/{id}/complaint` (additive contract change, openapi.json
+   regenerated), `/app/complaint`. "Test in the freeze simulator" passes the top accounts (max 5) on.
+2. README demo script rewritten around one victim; browser check 26 clicks through it and asserts
+   the numbers it quotes. The spoken timing has not been tested by a person.
+
+### v1.5 decisions
+- Stolen money leaves an account first. Pro-rata or first-in-first-out splits need opening balances,
+  which the data does not have; this rule is the worst case for the victim and always adds up.
+- "Can still be frozen" excludes money at cash-out accounts (no withdrawals in the data) and money
+  with unflagged accounts (possibly innocent). Both are shown next to it.
+- Accounts are ranked by amount held only. Each gets an amount to hold, not a full block, in line
+  with the RBI draft of September 2026.
+- The position at the report uses only earlier transfers (tested); flags and roles are hindsight.
+
+### v1.5 results
+Backend 297 passed and 5 skipped (4 need Neo4j, 1 needs PyTorch), Vitest 83 passed, build and ruff
+clean, browser checks 36/36 with 0 console errors. Checks 23 (Neo4j) and 24 (Ollama) were skipped:
+neither service was running, and that code did not change. Not run on macOS.
+
+## v1.6 (2026-12-29): amount and channel signals
+tanisha said yes to adding them, which changes the 12-signal spec to 21.
+1. `compute_payment_features`: 9 signals after the 12 movement ones. Isolation Forest keeps the 12.
+2. `app/data/rbih.py` prepares the RBI Innovation Hub data; `rbih_training.npz` is its training part.
+3. `mule-xgb-3.0.0` and `mule-sage-2.0.0` learn from our data and the RBI training accounts.
+
+### v1.6 decisions
+- Our generator gives rings larger sums and IMPS. Learned from our data, the new signals reach 97% on
+  hard validation data and an average precision of 0.043 on RBI validation accounts. They are therefore shuffled
+  between accounts in every dataset of ours that is used for training or for the learning gate.
+- Four times as many of our datasets (seeds 601-726 added): with fewer, adding RBI rows broke AC-2 on seed 8.
+- Model size chosen on validation (mean F1 over easy, medium, hard and RBI validation). Depth 7 scored best
+  but took 0.8 s per 2,500 accounts against the 0.25 s limit; 150 trees of depth 5 (the v1.5 size) was next best.
+- Held-out seeds 7, 8, 9 and the RBI test accounts were not used to choose settings, but were seen more than
+  once: seeds after each candidate model, RBI accounts in the v1.4 experiment that motivated this work.
+- Learning: the verdict weight stays 3. A model taught only wrong verdicts was accepted (1 account of luck on
+  the gate), so a third test was added: the current model must predict the verdicts better than a coin flip.
+- Test changes that follow from the spec: signal counts, versions, corpus size, browser snapshots. In
+  `test_live`, the money held at the alert was replaced by the money yet to move: the smurfing alert now fires
+  after 15 of 24 transfers instead of 20, when less has arrived (17% held, was 50%) and more is still to move (33%, was 16%).
+
+### v1.6 known costs
+One more innocent account flagged on four presets, 4 instead of 2 idle early warnings on Combined, and on
+50,000 transfers a false positive rate of 0.036 (was 0.006). The model has not seen large graphs in training.
+
+### v1.6 results
+Backend 309 passed and 5 skipped, Vitest 83 passed, build and ruff clean, browser checks 36/36 with 0 console errors
+(Neo4j and Ollama not running, skipped). Not run on macOS.
+
 ## Handoff / Resume Notes
 - Clone, `cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`,
-  then `.venv/bin/pytest -q` should report 195 passed. Frontend (66 tests): `cd frontend && npm ci && npx vitest run && npm run build`; dev: `npm run dev` with uvicorn on :8000. Retrain with
+  then `.venv/bin/pytest -q` should report 309 passed, 5 skipped. Frontend (83 tests): `cd frontend && npm ci && npx vitest run && npm run build`; dev: `npm run dev` with uvicorn on :8000. Retrain with
   `.venv/bin/python -m app.data.train_model` (must reproduce the committed model byte-for-byte).
 
 ## Next Step
 - Project complete at v1.0.0. Optional, not started (proposals, scope rule R9): real Render/Vercel
-  deploy and cold-start check (needs your accounts); a person timing the AC-8 demo; a harder
-  benchmark with camouflaged mules; persisting analyst feedback beyond the session.
+  deploy and cold-start check (needs your accounts); a person timing the AC-8 demo; real sign-in with roles.

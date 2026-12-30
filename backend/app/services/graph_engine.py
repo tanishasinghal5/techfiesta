@@ -32,6 +32,24 @@ BASE_FEATURES: Final[tuple[str, ...]] = (
 PATTERN_FEATURES: Final[tuple[str, ...]] = ("cycle_count", "max_chain_depth", "community_density")
 # Added in the Step 2.4 fix (spec deviation, logged): what the account's recipients do next.
 DOWNSTREAM_FEATURES: Final[tuple[str, ...]] = ("downstream_relay_ratio",)
+# Where and how the money moves: everything the first releases knew about an account.
+MOVEMENT_FEATURES: Final[tuple[str, ...]] = BASE_FEATURES + PATTERN_FEATURES + DOWNSTREAM_FEATURES
+# How much and through which channel (v1.6). Our generator gives its rings larger sums and IMPS, so
+# these are never learned from it: see ``train_model.shuffle_payments`` and ``app/data/rbih.py``.
+AMOUNT_FEATURES: Final[tuple[str, ...]] = (
+    "median_amount",
+    "largest_amount",
+    "round_amount_share",
+    "just_below_50k_share",
+    "large_transfer_share",
+)
+CHANNEL_SHARES: Final[dict[str, str]] = {
+    "upi_share": "UPI",
+    "imps_share": "IMPS",
+    "neft_share": "NEFT",
+    "card_share": "CARD",
+}
+PAYMENT_FEATURES: Final[tuple[str, ...]] = (*AMOUNT_FEATURES, *CHANNEL_SHARES)
 FEATURE_COLUMNS: Final[tuple[str, ...]] = settings.features.feature_order
 REQUIRED_INPUT_COLUMNS: Final[tuple[str, ...]] = (
     "transaction_id",
@@ -47,8 +65,8 @@ REQUIRED_INPUT_COLUMNS: Final[tuple[str, ...]] = (
 
 SharedType = Literal["DEVICE", "IP"]
 
-if BASE_FEATURES + PATTERN_FEATURES + DOWNSTREAM_FEATURES != FEATURE_COLUMNS:  # pragma: no cover
-    raise RuntimeError("config.features.feature_order must list base, pattern, downstream features")
+if MOVEMENT_FEATURES + PAYMENT_FEATURES != FEATURE_COLUMNS:  # pragma: no cover
+    raise RuntimeError("config.features.feature_order must list movement, then payment features")
 
 
 @dataclass(frozen=True, slots=True)
@@ -277,6 +295,36 @@ def compute_downstream_relay_ratio(
     return result
 
 
+def compute_payment_features(
+    df: pd.DataFrame, nodes: list[str], params: FeatureParams | None = None
+) -> pd.DataFrame:
+    """Amounts and channels of every transfer an account sends or receives."""
+    p = params or settings.features
+    index = pd.Index(nodes, name="account_id")
+    n = len(nodes)
+    account = np.concatenate(
+        [index.get_indexer(df["sender_id"]), index.get_indexer(df["receiver_id"])]
+    )
+    amount = np.tile(df["amount"].to_numpy(dtype=np.float64), 2)
+    channel = np.tile(df["channel"].to_numpy(dtype=object), 2)
+    transfers = np.maximum(np.bincount(account, minlength=n), 1)
+
+    def share(mask: np.ndarray) -> np.ndarray:
+        return np.bincount(account, weights=mask.astype(np.float64), minlength=n) / transfers
+
+    by_account = pd.Series(amount).groupby(account)
+    low, high = p.structuring_range
+    columns = {
+        "median_amount": by_account.median().reindex(range(n), fill_value=0.0).to_numpy(),
+        "largest_amount": by_account.max().reindex(range(n), fill_value=0.0).to_numpy(),
+        "round_amount_share": share(amount % p.round_amount_step == 0),
+        "just_below_50k_share": share((amount >= low) & (amount < high)),
+        "large_transfer_share": share(amount >= p.large_transfer),
+        **{name: share(channel == code) for name, code in CHANNEL_SHARES.items()},
+    }
+    return pd.DataFrame(columns, index=index)[list(PAYMENT_FEATURES)]
+
+
 def _device_clusters(nodes: list[str], links: tuple[DeviceLink, ...]) -> np.ndarray:
     projection = nx.Graph()
     projection.add_nodes_from(nodes)
@@ -305,7 +353,7 @@ def compute_base_features(
     links: tuple[DeviceLink, ...],
     params: FeatureParams | None = None,
 ) -> pd.DataFrame:
-    """The 8 base features of Section 2.4, zeroed pattern columns and downstream_relay_ratio."""
+    """Every feature of ``FEATURE_COLUMNS``; the pattern columns are zero until Step 2.2."""
     p = params or settings.features
     nodes = sorted(agg.nodes)
     frame = pd.DataFrame(index=pd.Index(nodes, name="account_id"))
@@ -338,6 +386,7 @@ def compute_base_features(
     for col in PATTERN_FEATURES:
         frame[col] = 0.0
     frame["downstream_relay_ratio"] = compute_downstream_relay_ratio(df, nodes, p)
+    frame = frame.join(compute_payment_features(df, nodes, p))
     return frame[list(FEATURE_COLUMNS)]
 
 

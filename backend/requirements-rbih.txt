@@ -1,0 +1,3 @@
+# Only for the external test (python -m scripts.benchmark_rbih). The app does not need these.
+-r requirements-gnn.txt
+pyarrow==27.0.0

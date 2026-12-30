@@ -3,7 +3,7 @@
  * dataset picker); `ringShape` lays out a detected ring from its real transfers.
  * Coordinates are unit space: x and y in -1..1.
  */
-import type { AnalysisResult, Ring, Role } from "../types/api";
+import type { Role } from "../types/api";
 
 export interface ShapeNode {
   x: number;
@@ -62,8 +62,17 @@ function deviceShape(): RingShape {
 
 export const PATTERNS: Record<PatternId, RingShape> = { fan: fanShape(), loop: loopShape(), device: deviceShape() };
 
-/** Lay out one detected ring: its first loop on a circle, everything else left to right by hop. */
-export function ringShape(result: AnalysisResult, ring: Ring): RingShape {
+export interface RingShapeSource {
+  nodes: readonly { id: string; role: Role }[];
+  edges: readonly { source: string; target: string; epoch: number }[];
+  device_links: readonly { source: string; target: string }[];
+}
+
+export function ringShape(
+  result: RingShapeSource,
+  ring: { account_ids: readonly string[]; cycle_paths: readonly (readonly string[])[] },
+): RingShape {
+  // Lay out one detected ring: its first loop on a circle, everything else left to right by hop.
   const members = new Set(ring.account_ids);
   const ids = [...ring.account_ids];
   const index = new Map(ids.map((id, i) => [id, i]));

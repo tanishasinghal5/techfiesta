@@ -27,9 +27,9 @@ from app.services.ml_scorer import (
     ModelLoadError,
     MuleModel,
     ScoringResult,
-    _label,
     compute_scores,
     evaluate,
+    feature_sentence,
     featurise,
     get_model,
     isolation_scores,
@@ -158,19 +158,21 @@ def test_fr05_treeshap_additivity(model: MuleModel, demo_result: ScoringResult) 
 
 
 def test_fr05_reason_labels_quote_real_values() -> None:
-    assert "4 minutes" in _label("avg_dwell_mins", 4.0, 4320.0)
-    assert "3.0 days" in _label("avg_dwell_mins", 4.0, 4320.0)
-    assert "not sent onward" in _label("avg_dwell_mins", settings.features.dwell_cap_mins, 60.0)
-    assert "97%" in _label("pass_through_ratio", 0.97, 0.3)
-    assert "12 distinct" in _label("out_degree", 12, 3)
-    assert "5 other accounts" in _label("shared_device_cluster", 6, 1)
-    assert "own device" in _label("shared_device_cluster", 1, 1)
-    assert "2 circular" in _label("cycle_count", 2, 0)
-    assert "Not part" in _label("cycle_count", 0, 0)
-    assert "5-hop" in _label("max_chain_depth", 5, 2)
-    assert "4.0x" in _label("pagerank", 0.004, 0.001)
+    assert "4 minutes" in feature_sentence("avg_dwell_mins", 4.0, 4320.0)
+    assert "3.0 days" in feature_sentence("avg_dwell_mins", 4.0, 4320.0)
+    assert "not sent onward" in feature_sentence(
+        "avg_dwell_mins", settings.features.dwell_cap_mins, 60.0
+    )
+    assert "97%" in feature_sentence("pass_through_ratio", 0.97, 0.3)
+    assert "12 distinct" in feature_sentence("out_degree", 12, 3)
+    assert "5 other accounts" in feature_sentence("shared_device_cluster", 6, 1)
+    assert "own device" in feature_sentence("shared_device_cluster", 1, 1)
+    assert "2 circular" in feature_sentence("cycle_count", 2, 0)
+    assert "Not part" in feature_sentence("cycle_count", 0, 0)
+    assert "5-hop" in feature_sentence("max_chain_depth", 5, 2)
+    assert "4.0x" in feature_sentence("pagerank", 0.004, 0.001)
     for feature in FEATURE_COLUMNS:
-        assert _label(feature, 1.0, 0.0)
+        assert feature_sentence(feature, 1.0, 0.0)
 
 
 # --------------------------------------------------------------------------- formula
@@ -334,7 +336,9 @@ def test_ac7_training_is_reproducible(tmp_path: Path, capsys: pytest.CaptureFixt
     from app.data.train_model import main
 
     model_out, card_out = tmp_path / "model.json", tmp_path / "card.json"
-    assert main(["--model-out", str(model_out), "--card-out", str(card_out)]) == 0
+    corpus_out = tmp_path / "corpus.npz"
+    outputs = ["--model-out", model_out, "--card-out", card_out, "--corpus-out", corpus_out]
+    assert main([str(a) for a in outputs]) == 0
     assert model_out.read_bytes() == MODEL_PATH.read_bytes()
     fresh = json.loads(card_out.read_text(encoding="utf-8"))
     assert fresh["held_out_metrics"] == CARD["held_out_metrics"]

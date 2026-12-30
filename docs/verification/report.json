@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:5173",
-  "ranAt": "2026-12-23T02:42:01.843Z",
+  "ranAt": "2026-12-29T14:56:34.457Z",
   "results": [
     {
       "id": "1",
@@ -16,7 +16,7 @@
       "requirement": "Flow",
       "test": "Refresh on every app page restores the view",
       "expected": "each page re-renders its content after reload",
-      "actual": "5/5 restored",
+      "actual": "9/9 restored",
       "pass": true,
       "screenshot": ""
     },
@@ -24,8 +24,8 @@
       "id": "2-Layering",
       "requirement": "Datasets",
       "test": "Run Layering at default thresholds",
-      "expected": "{\"flagged\":9,\"rings\":1,\"loops\":1,\"tainted\":\"₹44,91,214\"}",
-      "actual": "{\"flagged\":9,\"rings\":1,\"loops\":1,\"tainted\":\"₹44,91,214\"}",
+      "expected": "{\"flagged\":10,\"rings\":1,\"loops\":1,\"tainted\":\"₹44,91,214\"}",
+      "actual": "{\"flagged\":10,\"rings\":1,\"loops\":1,\"tainted\":\"₹44,91,214\"}",
       "pass": true,
       "screenshot": "docs/verification/screenshots/command-layering-1440.png"
     },
@@ -33,8 +33,8 @@
       "id": "2-Combined",
       "requirement": "Datasets",
       "test": "Run Combined at default thresholds",
-      "expected": "{\"flagged\":32,\"rings\":3,\"loops\":1,\"tainted\":\"₹49,27,250\"}",
-      "actual": "{\"flagged\":32,\"rings\":3,\"loops\":1,\"tainted\":\"₹49,27,250\"}",
+      "expected": "{\"flagged\":37,\"rings\":3,\"loops\":1,\"tainted\":\"₹49,27,250\"}",
+      "actual": "{\"flagged\":37,\"rings\":3,\"loops\":1,\"tainted\":\"₹49,27,250\"}",
       "pass": true,
       "screenshot": "docs/verification/screenshots/command-combined-1440.png"
     },
@@ -42,8 +42,8 @@
       "id": "2-Smurfing",
       "requirement": "Datasets",
       "test": "Run Smurfing at default thresholds",
-      "expected": "{\"flagged\":15,\"rings\":1,\"loops\":0,\"tainted\":\"₹11,82,539\"}",
-      "actual": "{\"flagged\":15,\"rings\":1,\"loops\":0,\"tainted\":\"₹11,82,539\"}",
+      "expected": "{\"flagged\":17,\"rings\":1,\"loops\":0,\"tainted\":\"₹11,82,539\"}",
+      "actual": "{\"flagged\":17,\"rings\":1,\"loops\":0,\"tainted\":\"₹11,82,539\"}",
       "pass": true,
       "screenshot": "docs/verification/screenshots/command-smurfing-1440.png"
     },
@@ -51,17 +51,17 @@
       "id": "2-Shared-device",
       "requirement": "Datasets",
       "test": "Run Shared-device at default thresholds",
-      "expected": "{\"flagged\":7,\"rings\":1,\"loops\":0,\"tainted\":\"₹2,37,833\"}",
-      "actual": "{\"flagged\":7,\"rings\":1,\"loops\":0,\"tainted\":\"₹2,37,833\"}",
+      "expected": "{\"flagged\":11,\"rings\":1,\"loops\":0,\"tainted\":\"₹2,37,833\"}",
+      "actual": "{\"flagged\":11,\"rings\":1,\"loops\":0,\"tainted\":\"₹2,37,833\"}",
       "pass": true,
       "screenshot": "docs/verification/screenshots/command-shared-device-1440.png"
     },
     {
       "id": "6",
       "requirement": "Suspicious accounts",
-      "test": "Accounts tab: 9 flagged, order, roles, choke, search, sort, chips",
-      "expected": "janaki 100 Bridge choke; hemangini 98 Originator choke; ishwar 92 last",
-      "actual": "9 rows; first=janaki.handa80@ybl; last=ishwar.yadav938@ybl; search→1; sorted A→Z first=adya.tella181@okaxis; chips=4",
+      "test": "Accounts tab: 9 mules and 1 innocent account flagged, order, roles, choke, search, sort, chips",
+      "expected": "janaki 100 Bridge choke; hemangini 97 Originator choke; ishwar 92 last mule; amara 40 MEDIUM last",
+      "actual": "10 rows; first=janaki.handa80@ybl; last mule=ishwar.yadav938@ybl; innocent=amara.oak975@oksbi; search→1; sorted A→Z first=adya.tella181@okaxis; chips=4",
       "pass": true,
       "screenshot": "docs/verification/screenshots/accounts-1440.png"
     },
@@ -69,8 +69,8 @@
       "id": "5",
       "requirement": "Community detection",
       "test": "Rings tab + ring filter in Explorer",
-      "expected": "1 ring, Ring A, 9 members, avg 96; filter shows Ring A",
-      "actual": " Ring A Circular layering 9 ₹44,91,214 96 HIGH 1 New Under review Escalated STR filed Explore; members=9; explorer ring filter=true",
+      "expected": "1 ring, Ring A, 9 members, avg 95; filter shows Ring A",
+      "actual": " Ring A Circular layering 9 ₹44,91,214 95 HIGH 1 New Under review Escalated STR filed Explore; members=9; explorer ring filter=true",
       "pass": true,
       "screenshot": "docs/verification/screenshots/rings-1440.png"
     },
@@ -96,8 +96,8 @@
       "id": "8",
       "requirement": "Rapid movement thresholds",
       "test": "Dwell 1 min, pass-through 1.00, risk cutoff 95 (strictest) → Apply; then Reset defaults → Apply",
-      "expected": "diff toast reports the high-risk change (9 → fewer); reset restores 9 flagged, all HIGH",
-      "actual": "after change: {\"flagged\":9,\"rings\":1,\"loops\":1,\"tainted\":\"₹44,91,214\"} toast=\"Recalculated High-risk accounts 9 → 0\"; after reset: flagged 9",
+      "expected": "diff toast reports the high-risk change (9 → fewer); reset restores 10 flagged, 9 of them HIGH",
+      "actual": "after change: {\"flagged\":10,\"rings\":1,\"loops\":1,\"tainted\":\"₹44,91,214\"} toast=\"Recalculated High-risk accounts 9 → 0\"; after reset: flagged 10",
       "pass": true,
       "screenshot": "docs/verification/screenshots/thresholds-toast-1440.png"
     },
@@ -124,7 +124,7 @@
       "requirement": "Replay",
       "test": "Play 1x, 2x, 5x, scrub, reset",
       "expected": "timestamp advances; reset returns to all edges",
-      "actual": "t1=2026-11-05 23:23:27 UTC; t2=2026-11-06 00:14:21 UTC; scrub=2026-11-06 01:11:06 UTC; reset=Replay off, all edges shown",
+      "actual": "t1=2026-11-05 23:23:45 UTC; t2=2026-11-06 00:15:37 UTC; scrub=2026-11-06 01:11:06 UTC; reset=Replay off, all edges shown",
       "pass": true,
       "screenshot": "docs/verification/screenshots/replay-1440.png"
     },
@@ -142,7 +142,7 @@
       "requirement": "STR PDF",
       "test": "Generate STR PDF after a simulation and inspect its text",
       "expected": "downloads; contains all 5.7 sections",
-      "actual": "docs/verification/MuleTrace_STR_Ring_A_20261223.pdf; missing: none",
+      "actual": "docs/verification/MuleTrace_STR_Ring_A_20261229.pdf; missing: none",
       "pass": true,
       "screenshot": ""
     },
@@ -150,8 +150,8 @@
       "id": "14",
       "requirement": "Model & Limits",
       "test": "Metrics, importances, histogram from real data",
-      "expected": "Layering metrics 1.000; 12 importances; 117-account histogram",
-      "actual": "held-out=true; importances=12; histogram=\"true\"",
+      "expected": "Layering metrics 1.000; 21 importances; 117-account histogram",
+      "actual": "held-out=true; importances=21; histogram=\"true\"",
       "pass": true,
       "screenshot": "docs/verification/screenshots/model-1440.png"
     },
@@ -159,8 +159,8 @@
       "id": "3a",
       "requirement": "CSV upload",
       "test": "Sample CSV (and a renamed-header copy via auto-mapping) analyses",
-      "expected": "Complete; 9 flagged",
-      "actual": "renamed-header upload → {\"flagged\":9,\"rings\":1,\"loops\":1,\"tainted\":\"₹44,91,214\"}",
+      "expected": "Complete; 10 flagged",
+      "actual": "renamed-header upload → {\"flagged\":10,\"rings\":1,\"loops\":1,\"tainted\":\"₹44,91,214\"}",
       "pass": true,
       "screenshot": "docs/verification/screenshots/upload-complete-1440.png"
     },
@@ -228,11 +228,83 @@
       "screenshot": ""
     },
     {
+      "id": "17",
+      "requirement": "Harder test data",
+      "test": "Difficulty table under Model & Limits",
+      "expected": "easy, medium and hard, each with rules, v1.2 and current model",
+      "actual": "Accuracy when mules try to hide Share of planted mules found, on 10 datasets per level that were never used for training or tuning. The line under each bar says how many of the flagged accounts really",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/difficulty-1440.png"
+    },
+    {
+      "id": "18",
+      "requirement": "What would clear this account",
+      "test": "Open a flagged account's drawer",
+      "expected": "lists behaviours with a new score each",
+      "actual": "What would clear this account? It would not be flagged if it passed on a typical share of what it receives and its recipients did not forward the money so quickly. Share of money passed on 100 to 65 98%, typical 57% How ",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/clearance-1440.png"
+    },
+    {
+      "id": "19",
+      "requirement": "Live detection",
+      "test": "Replay Combined to the end at Fast",
+      "expected": "3 of 3 rings caught while money was still moving",
+      "actual": "3 of 3 rings caught while money was still moving, 4 warnings came to nothing",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/live-done-1440.png"
+    },
+    {
+      "id": "20",
+      "requirement": "Learning from verdicts",
+      "test": "Judge the riders dataset correctly, train, revert, start fresh",
+      "expected": "candidate promoted, then shipped model back and no verdicts left",
+      "actual": "37 judged; The new model is in use; audit: Delivery riders: started fresh, 0 cases archived and 37 verdicts withdrawn",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/learning-1440.png"
+    },
+    {
+      "id": "21",
+      "requirement": "Second opinion",
+      "test": "Hidden rings: GNN against the risk score",
+      "expected": "network finds more planted mules; the four counts cover every account",
+      "actual": "score 19, network 31; 19 + 15 + 1 + 378 = 413",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/opinion-1440.png"
+    },
+    {
+      "id": "22",
+      "requirement": "SHAP",
+      "test": "Open all 21 signals for a flagged account",
+      "expected": "21 bars, and the steps end at the account's risk score",
+      "actual": "21 bars; steps sum 29.9, score 29.9",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/shap-1440.png"
+    },
+    {
+      "id": "25",
+      "requirement": "Victim complaint",
+      "test": "Trace the largest likely victim, reported after 15 and 5 minutes",
+      "expected": "early: all of it can be frozen; late: most is at the cash-out account; parts add up",
+      "actual": "after 15 min ₹829 of ₹20437, after 5 min ₹20437 of ₹20437; first to freeze after 15 min: faqid.kibe646@okhdfcbank",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/complaint-1440.png"
+    },
+    {
+      "id": "26",
+      "requirement": "Demo script",
+      "test": "Click through the README's 3-minute demo",
+      "expected": "every number quoted in the script is on screen",
+      "actual": "37 flagged, 3 rings, 1 loop, ₹49,27,250; ring flow blocked 68.4%; MuleTrace_STR_Ring_A",
+      "pass": true,
+      "screenshot": "docs/verification/screenshots/demo-explorer-1440.png"
+    },
+    {
       "id": "16-1440",
       "requirement": "Visual / overflow",
       "test": "Screenshot every page at 1440x900",
       "expected": "no horizontal overflow",
-      "actual": "8 pages, none overflow",
+      "actual": "12 pages, none overflow",
       "pass": true,
       "screenshot": "docs/verification/screenshots/page-*-1440.png"
     },
@@ -241,7 +313,7 @@
       "requirement": "Visual / overflow",
       "test": "Screenshot every page at 1920x1080",
       "expected": "no horizontal overflow",
-      "actual": "8 pages, none overflow",
+      "actual": "12 pages, none overflow",
       "pass": true,
       "screenshot": "docs/verification/screenshots/page-*-1920.png"
     },

@@ -24,6 +24,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Audit
+         * @description The append-only audit trail, newest first.
+         */
+        get: operations["get_audit_api_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Cases
+         * @description Saved cases of every dataset, most recently changed first.
+         */
+        get: operations["get_cases_api_cases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -35,6 +75,126 @@ export interface paths {
         get: operations["health_api_health_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Integrations
+         * @description Whether Ollama and Neo4j are ready on this machine, and what to run if not.
+         */
+        get: operations["get_integrations_api_integrations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Learning
+         * @description The active model, the saved verdicts and every retraining so far.
+         */
+        get: operations["get_learning_api_learning_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revert Model
+         * @description Return to the shipped model. New analyses use it from now on.
+         */
+        post: operations["revert_model_api_learning_revert_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning/train": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Training
+         * @description Train and test a candidate in the background; poll GET /api/learning for the outcome.
+         */
+        post: operations["start_training_api_learning_train_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Live
+         * @description Start replaying a session's transactions; no check has run yet.
+         */
+        post: operations["start_live_api_live_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/{run_id}/step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Step Live
+         * @description Let the next batch of transfers arrive and re-run the analysis on everything so far.
+         */
+        post: operations["step_live_api_live__run_id__step_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -70,7 +230,7 @@ export interface paths {
         };
         /**
          * Get Presets
-         * @description The 4 bundled demo datasets.
+         * @description The bundled demo datasets.
          */
         get: operations["get_presets_api_presets_get"];
         put?: never;
@@ -93,6 +253,86 @@ export interface paths {
          * @description Base vs propagated score and upstream / downstream neighbours with amounts and dwell.
          */
         get: operations["get_account_api_sessions__session_id__accounts__account_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/accounts/{account_id}/clearance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Clearance
+         * @description What would clear this account: its score with one behaviour changed at a time.
+         */
+        get: operations["get_clearance_api_sessions__session_id__accounts__account_id__clearance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/accounts/{account_id}/shap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Shap
+         * @description Every SHAP value behind one account's score, from the average account to its own score.
+         */
+        get: operations["get_shap_api_sessions__session_id__accounts__account_id__shap_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Session Cases
+         * @description The saved case of each ring in this analysis.
+         */
+        get: operations["get_session_cases_api_sessions__session_id__cases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/complaint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Complaint
+         * @description Follow a reported transfer forward: where the money is now and which accounts to hold.
+         */
+        get: operations["get_complaint_api_sessions__session_id__complaint_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -135,6 +375,26 @@ export interface paths {
          * @description Pin an analyst verdict (or reverse it with the opposite verdict) and re-score the session.
          */
         post: operations["feedback_api_sessions__session_id__feedback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/graph-query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Graph Query
+         * @description Run one of the listed Cypher queries in Neo4j, copying the network there if needed.
+         */
+        post: operations["graph_query_api_sessions__session_id__graph_query_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -201,6 +461,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/rings/{ring_id}/case": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Case
+         * @description Open the ring's case or update its status and notes. Every change is audited.
+         */
+        post: operations["save_case_api_sessions__session_id__rings__ring_id__case_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/rings/{ring_id}/clearance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ring Clearance
+         * @description ``clearance`` for every account of a ring, riskiest first (used by the STR PDF).
+         */
+        get: operations["get_ring_clearance_api_sessions__session_id__rings__ring_id__clearance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/rings/{ring_id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Case
+         * @description Draft the ring's case summary with the local language model, checked against the facts.
+         */
+        post: operations["draft_case_api_sessions__session_id__rings__ring_id__draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/second-opinion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Second Opinion
+         * @description The graph neural network's flags against the app's own, account by account.
+         */
+        get: operations["get_second_opinion_api_sessions__session_id__second_opinion_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/shap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Shap Summary
+         * @description Which signals moved the scores most in this dataset (mean absolute SHAP value).
+         */
+        get: operations["get_shap_summary_api_sessions__session_id__shap_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions/{session_id}/simulate-freeze": {
         parameters: {
             query?: never;
@@ -215,6 +575,26 @@ export interface paths {
          * @description Share of each ring's flow blocked by freezing 1-5 accounts (or the best ``auto_k``).
          */
         post: operations["simulate_freeze_api_sessions__session_id__simulate_freeze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/start-fresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Fresh
+         * @description Archive this dataset's cases and withdraw its verdicts. Analyse again to see the effect.
+         */
+        post: operations["start_fresh_api_sessions__session_id__start_fresh_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -256,6 +636,10 @@ export interface components {
             base_score: number;
             /** Downstream */
             downstream: components["schemas"]["NeighbourOut"][];
+            /** Gnn Flagged */
+            gnn_flagged: boolean;
+            /** Gnn Probability */
+            gnn_probability: number;
             /** Inbound Count */
             inbound_count: number;
             /** Inbound Total */
@@ -273,6 +657,11 @@ export interface components {
             /** Upstream */
             upstream: components["schemas"]["NeighbourOut"][];
         };
+        /**
+         * AlertLevel
+         * @enum {string}
+         */
+        AlertLevel: "EARLY_WARNING" | "ALERT";
         /**
          * AnalysisResult
          * @description Body of POST /api/analyze and POST /api/upload.
@@ -306,6 +695,25 @@ export interface components {
             session_id?: string | null;
             thresholds?: components["schemas"]["ThresholdsIn"] | null;
         };
+        /** AuditEntry */
+        AuditEntry: {
+            /** Action */
+            action: string;
+            /** Actor */
+            actor: string;
+            /** At */
+            at: string;
+            /** Case Id */
+            case_id: number | null;
+            /** Detail */
+            detail: {
+                [key: string]: string | number | null;
+            };
+            /** Entry Id */
+            entry_id: number;
+            /** Subject */
+            subject: string;
+        };
         /** Body_upload_api_upload_post */
         Body_upload_api_upload_post: {
             /** Dwell Threshold Mins */
@@ -320,6 +728,217 @@ export interface components {
             pass_through_threshold?: number | null;
             /** Risk Threshold */
             risk_threshold?: number | null;
+        };
+        /**
+         * CaseDraft
+         * @description POST /api/sessions/{sid}/rings/{ring_id}/draft.
+         */
+        CaseDraft: {
+            /** Facts */
+            facts: components["schemas"]["CaseFact"][];
+            /** Label */
+            label: string;
+            /** Model */
+            model: string;
+            /** Removed */
+            removed: components["schemas"]["RemovedSentence"][];
+            /** Ring Id */
+            ring_id: string;
+            /** Seconds */
+            seconds: number;
+            /** Sentences */
+            sentences: components["schemas"]["DraftSentence"][];
+        };
+        /** CaseFact */
+        CaseFact: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+        };
+        /**
+         * CaseOut
+         * @description A saved case. ``ring_label`` is the ring's label when the case was opened.
+         */
+        CaseOut: {
+            /** Account Ids */
+            account_ids: string[];
+            /** Case Id */
+            case_id: number;
+            /** Created At */
+            created_at: string;
+            /** Dataset */
+            dataset: string;
+            /** Dataset Name */
+            dataset_name: string;
+            /** Notes */
+            notes: string;
+            pattern_type: components["schemas"]["PatternType"];
+            /** Ring Label */
+            ring_label: string;
+            /** Source Id */
+            source_id: string | null;
+            status: components["schemas"]["CaseStatus"];
+            /** Total Volume */
+            total_volume: number;
+            /** Updated At */
+            updated_at: string;
+        };
+        /**
+         * CaseStatus
+         * @enum {string}
+         */
+        CaseStatus: "NEW" | "UNDER_REVIEW" | "ESCALATED" | "STR_FILED";
+        /**
+         * CaseUpdate
+         * @description POST /api/sessions/{sid}/rings/{ring_id}/case. Omitted fields are kept.
+         */
+        CaseUpdate: {
+            /** Notes */
+            notes?: string | null;
+            status?: components["schemas"]["CaseStatus"] | null;
+        };
+        /** CaseWriterStatus */
+        CaseWriterStatus: {
+            /** Fix */
+            fix: string | null;
+            /** Model */
+            model: string;
+            /** Problem */
+            problem: string | null;
+            /** Ready */
+            ready: boolean;
+        };
+        /**
+         * ClearanceOut
+         * @description GET /api/sessions/{sid}/accounts/{account_id}/clearance.
+         */
+        ClearanceOut: {
+            /** Account Id */
+            account_id: string;
+            /** Cleared Score */
+            cleared_score: number | null;
+            /** Clears With */
+            clears_with: string[];
+            /** Flag Line */
+            flag_line: number;
+            /** Flagged */
+            flagged: boolean;
+            /** Model Score */
+            model_score: number;
+            model_tier: components["schemas"]["RiskTier"];
+            /** Signals */
+            signals: components["schemas"]["SignalChange"][];
+            /** Summary */
+            summary: string;
+            /** Tipping Point */
+            tipping_point: string | null;
+        };
+        /**
+         * ComplaintHolder
+         * @description An account holding some of the victim's money when the complaint arrives.
+         */
+        ComplaintHolder: {
+            /** Account Id */
+            account_id: string;
+            /** Arrived After Secs */
+            arrived_after_secs: number;
+            /** Cumulative Pct */
+            cumulative_pct: number;
+            group: components["schemas"]["HeldGroup"];
+            /** Held */
+            held: number;
+            /** Hop */
+            hop: number;
+            /** Leaves After Secs */
+            leaves_after_secs: number | null;
+            /** Ring Id */
+            ring_id: string | null;
+            /** Risk Score */
+            risk_score: number;
+            risk_tier: components["schemas"]["RiskTier"];
+            role: components["schemas"]["Role"];
+        };
+        /** ComplaintMove */
+        ComplaintMove: {
+            /** Amount */
+            amount: number;
+            /** Carried */
+            carried: number;
+            /** Hop */
+            hop: number;
+            /** Secs After */
+            secs_after: number;
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /** Transaction Id */
+            transaction_id: string;
+        };
+        /**
+         * ComplaintPoint
+         * @description Where the money is from this moment until the next point.
+         */
+        ComplaintPoint: {
+            /** Cash Out */
+            cash_out: number;
+            /** Returned */
+            returned: number;
+            /** Secs After */
+            secs_after: number;
+            /** Unflagged */
+            unflagged: number;
+            /** Within Reach */
+            within_reach: number;
+        };
+        /**
+         * ComplaintTrace
+         * @description GET /api/sessions/{sid}/complaint.
+         */
+        ComplaintTrace: {
+            /** Amount */
+            amount: number;
+            /** Beyond Data */
+            beyond_data: boolean;
+            /** Cash Out */
+            cash_out: number;
+            /** Channel */
+            channel: string;
+            /** Epoch */
+            epoch: number;
+            /** First Account Id */
+            first_account_id: string;
+            /** Half Gone After Secs */
+            half_gone_after_secs: number | null;
+            /** Holders */
+            holders: components["schemas"]["ComplaintHolder"][];
+            /** Moves */
+            moves: components["schemas"]["ComplaintMove"][];
+            /** Report Epoch */
+            report_epoch: number;
+            /** Reported After Mins */
+            reported_after_mins: number | null;
+            /** Returned */
+            returned: number;
+            /** Ring Id */
+            ring_id: string | null;
+            /** Timeline */
+            timeline: components["schemas"]["ComplaintPoint"][];
+            /** Timeline Truncated */
+            timeline_truncated: boolean;
+            /** Total Moves */
+            total_moves: number;
+            /** Transaction Id */
+            transaction_id: string;
+            /** Unflagged */
+            unflagged: number;
+            /** Victim Flagged */
+            victim_flagged: boolean;
+            /** Victim Id */
+            victim_id: string;
+            /** Within Reach */
+            within_reach: number;
         };
         /**
          * DataQuality
@@ -346,6 +965,31 @@ export interface components {
             source: string;
             /** Target */
             target: string;
+        };
+        /** Disagreement */
+        Disagreement: {
+            /** Account Id */
+            account_id: string;
+            analyst_status: components["schemas"]["AnalystStatus"];
+            flagged_by: components["schemas"]["FlaggedBy"];
+            /** Gnn Probability */
+            gnn_probability: number;
+            /** Is Mule */
+            is_mule: boolean | null;
+            /** Ring Id */
+            ring_id: string | null;
+            /** Risk Score */
+            risk_score: number;
+            risk_tier: components["schemas"]["RiskTier"];
+        };
+        /** DraftSentence */
+        DraftSentence: {
+            /** Facts */
+            facts: string[];
+            /** Heading */
+            heading: string;
+            /** Text */
+            text: string;
         };
         /** Edge */
         Edge: {
@@ -394,6 +1038,8 @@ export interface components {
          * @description GET /api/sessions/{sid}/evaluation: metrics against generator labels, when present.
          */
         EvaluationOut: {
+            /** Held Out */
+            held_out: boolean;
             /** Labelled */
             labelled: boolean;
             /** Metrics */
@@ -404,6 +1050,31 @@ export interface components {
             reason: string;
             /** Source Id */
             source_id: string | null;
+        };
+        /**
+         * ExplanationOut
+         * @description GET /api/sessions/{sid}/accounts/{account_id}/shap. ``base_value`` plus every impact is
+         *     ``output``; the ``score_steps`` add up to ``risk_score``.
+         */
+        ExplanationOut: {
+            /** Account Id */
+            account_id: string;
+            /** Base Probability */
+            base_probability: number;
+            /** Base Value */
+            base_value: number;
+            /** Contributions */
+            contributions: components["schemas"]["ShapContribution"][];
+            /** Model Version */
+            model_version: string;
+            /** Output */
+            output: number;
+            /** Probability */
+            probability: number;
+            /** Risk Score */
+            risk_score: number;
+            /** Score Steps */
+            score_steps: components["schemas"]["ScoreStep"][];
         };
         /** FeatureImportance */
         FeatureImportance: {
@@ -429,6 +1100,20 @@ export interface components {
             summary: components["schemas"]["Summary"];
             /** Updated Nodes */
             updated_nodes: components["schemas"]["Node"][];
+        };
+        /**
+         * FlaggedBy
+         * @enum {string}
+         */
+        FlaggedBy: "GNN" | "SCORE";
+        /** FoundCounts */
+        FoundCounts: {
+            /** Innocent Flagged */
+            innocent_flagged: number;
+            /** Mules Found */
+            mules_found: number;
+            /** Mules Missed */
+            mules_missed: number;
         };
         /**
          * FreezeRequest
@@ -458,6 +1143,82 @@ export interface components {
             total_volume: number;
         };
         /**
+         * FreshStart
+         * @description What POST /api/sessions/{sid}/start-fresh put away.
+         */
+        FreshStart: {
+            /** Cases */
+            cases: number;
+            /** Verdicts */
+            verdicts: number;
+        };
+        /** GraphDbStatus */
+        GraphDbStatus: {
+            /** Fix */
+            fix: string | null;
+            /** Problem */
+            problem: string | null;
+            /** Ready */
+            ready: boolean;
+        };
+        /** GraphPathAccount */
+        GraphPathAccount: {
+            /** Account Id */
+            account_id: string;
+            /** Flagged */
+            flagged: boolean;
+        };
+        /** GraphQueryInfo */
+        GraphQueryInfo: {
+            /** Cypher */
+            cypher: string;
+            /** Id */
+            id: string;
+            /** Question */
+            question: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * GraphQueryRequest
+         * @description POST /api/sessions/{sid}/graph-query. ``hours`` is the longest wait between two hops.
+         */
+        GraphQueryRequest: {
+            /**
+             * Hours
+             * @default 24
+             */
+            hours: number;
+            /** Query Id */
+            query_id: string;
+        };
+        /** GraphQueryResult */
+        GraphQueryResult: {
+            /** Columns */
+            columns: string[];
+            /** Hours */
+            hours: number;
+            /** Load Ms */
+            load_ms: number;
+            /** Loaded Now */
+            loaded_now: boolean;
+            /** More */
+            more: boolean;
+            /** Query Id */
+            query_id: string;
+            /** Query Ms */
+            query_ms: number;
+            /** Rows */
+            rows: components["schemas"]["GraphQueryRow"][];
+        };
+        /** GraphQueryRow */
+        GraphQueryRow: {
+            /** Path */
+            path: components["schemas"]["GraphPathAccount"][];
+            /** Values */
+            values: number[];
+        };
+        /**
          * HealthResponse
          * @description Body of GET /api/health (Section 2.6).
          */
@@ -468,6 +1229,248 @@ export interface components {
             uptime_s: number;
             /** Version */
             version: string;
+        };
+        /**
+         * HeldGroup
+         * @description Where the victim's money is: see ``services/complaint.py``.
+         * @enum {string}
+         */
+        HeldGroup: "within_reach" | "cash_out" | "unflagged" | "returned";
+        /**
+         * Integrations
+         * @description GET /api/integrations: the optional services on this machine.
+         */
+        Integrations: {
+            case_writer: components["schemas"]["CaseWriterStatus"];
+            graph_db: components["schemas"]["GraphDbStatus"];
+            /** Graph Queries */
+            graph_queries: components["schemas"]["GraphQueryInfo"][];
+        };
+        /** LabelledComparison */
+        LabelledComparison: {
+            gnn: components["schemas"]["FoundCounts"];
+            /** Mules */
+            mules: number;
+            score: components["schemas"]["FoundCounts"];
+        };
+        /**
+         * LearningReport
+         * @description How a candidate compared with the model that was active at the time.
+         */
+        LearningReport: {
+            /** Compared With */
+            compared_with: string;
+            /** Confirmed Fraud */
+            confirmed_fraud: number;
+            /** Gate */
+            gate: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** Gate Seeds */
+            gate_seeds: number[];
+            /** Groups */
+            groups: number;
+            /** Reason */
+            reason: string;
+            /** Verdict Loss */
+            verdict_loss: {
+                [key: string]: number;
+            };
+            /** Verdicts */
+            verdicts: number;
+        };
+        /**
+         * LearningStatus
+         * @description GET /api/learning.
+         */
+        LearningStatus: {
+            /** Active Version */
+            active_version: string;
+            /** Blocked Reason */
+            blocked_reason: string | null;
+            /** Confirmed Fraud */
+            confirmed_fraud: number;
+            /** Error */
+            error: string | null;
+            /** False Positives */
+            false_positives: number;
+            /** Min Verdicts */
+            min_verdicts: number;
+            /** Running */
+            running: boolean;
+            /** Runs */
+            runs: components["schemas"]["ModelRun"][];
+            /** Shipped Version */
+            shipped_version: string;
+            /** Stage */
+            stage: string | null;
+        };
+        /** LiveAccount */
+        LiveAccount: {
+            /** Id */
+            id: string;
+            /** Risk Score */
+            risk_score: number;
+            role: components["schemas"]["Role"];
+        };
+        /** LiveAlert */
+        LiveAlert: {
+            /** Accounts */
+            accounts: components["schemas"]["LiveAccount"][];
+            /** Active */
+            active: boolean;
+            /** Alert Id */
+            alert_id: string;
+            at_alert: components["schemas"]["LiveSnapshot"];
+            /** Avg Risk Score */
+            avg_risk_score: number;
+            /** Cycle Paths */
+            cycle_paths: string[][];
+            /** Fired Epoch */
+            fired_epoch: number;
+            /** Fired Step */
+            fired_step: number;
+            /** First Transfer Epoch */
+            first_transfer_epoch: number | null;
+            level: components["schemas"]["AlertLevel"];
+            now: components["schemas"]["LiveSnapshot"];
+            pattern_type: components["schemas"]["PatternType"];
+            /** Transfers */
+            transfers: components["schemas"]["LiveRingTransfer"][];
+        };
+        /** LiveRingScore */
+        LiveRingScore: {
+            /** Alert Id */
+            alert_id: string | null;
+            /** Held At Alert */
+            held_at_alert: number;
+            /** Label */
+            label: string;
+            /** Moved After Alert */
+            moved_after_alert: number;
+            /** Moved After Pct */
+            moved_after_pct: number;
+            pattern_type: components["schemas"]["PatternType"];
+            /** Ring Id */
+            ring_id: string;
+            /** Total Volume */
+            total_volume: number;
+            /** Transfers Before Alert */
+            transfers_before_alert: number;
+            /** Transfers Total */
+            transfers_total: number;
+        };
+        /** LiveRingTransfer */
+        LiveRingTransfer: {
+            /** Amount */
+            amount: number;
+            /** Epoch */
+            epoch: number;
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+        };
+        /**
+         * LiveScorecard
+         * @description Hindsight, once every transfer is in: rings of the complete analysis against the alerts.
+         */
+        LiveScorecard: {
+            /** Alerts Fired */
+            alerts_fired: number;
+            /** Alerts Not Confirmed */
+            alerts_not_confirmed: number;
+            /** Rings */
+            rings: components["schemas"]["LiveRingScore"][];
+        };
+        /** LiveSnapshot */
+        LiveSnapshot: {
+            /** Accounts */
+            accounts: number;
+            /** Held */
+            held: number;
+            /** Held Outside */
+            held_outside: number;
+            /** Moved */
+            moved: number;
+            /** Transfers */
+            transfers: number;
+        };
+        /** LiveStart */
+        LiveStart: {
+            /** Batch Size */
+            batch_size: number;
+            /** Burst Size */
+            burst_size: number;
+            /** Burst Window Secs */
+            burst_window_secs: number;
+            /** Run Id */
+            run_id: string;
+            /** Steps Total */
+            steps_total: number;
+            time_bounds: components["schemas"]["TimeBounds"];
+            /** Total Transactions */
+            total_transactions: number;
+            /** Warmup Transactions */
+            warmup_transactions: number;
+        };
+        /**
+         * LiveStartRequest
+         * @description POST /api/live: replay the transactions of an analysed session.
+         */
+        LiveStartRequest: {
+            /** Session Id */
+            session_id: string;
+        };
+        /**
+         * LiveStepRequest
+         * @description POST /api/live/{run_id}/step. ``step`` is the 1-based check to run; repeating the last one
+         *     is safe and returns the same result.
+         */
+        LiveStepRequest: {
+            /** Step */
+            step: number;
+        };
+        /** LiveTick */
+        LiveTick: {
+            /** Alerts */
+            alerts: components["schemas"]["LiveAlert"][];
+            /** Clock Epoch */
+            clock_epoch: number;
+            /** Done */
+            done: boolean;
+            /** Flagged Accounts */
+            flagged_accounts: number;
+            /** New Transfers */
+            new_transfers: components["schemas"]["LiveTransfer"][];
+            /** Processed */
+            processed: number;
+            /** Run Id */
+            run_id: string;
+            scorecard: components["schemas"]["LiveScorecard"] | null;
+            /** Step */
+            step: number;
+            /** Steps Total */
+            steps_total: number;
+            /** Total Transactions */
+            total_transactions: number;
+        };
+        /** LiveTransfer */
+        LiveTransfer: {
+            /** Amount */
+            amount: number;
+            /** Epoch */
+            epoch: number;
+            /** Flagged */
+            flagged: boolean;
+            /** Id */
+            id: string;
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
         };
         /** Metrics */
         Metrics: {
@@ -507,10 +1510,22 @@ export interface components {
         ModelInfo: {
             /** Algorithm */
             algorithm: string;
+            /** Difficulty Metrics */
+            difficulty_metrics: {
+                [key: string]: {
+                    [key: string]: {
+                        [key: string]: number | null;
+                    };
+                };
+            };
+            /** Difficulty Seeds */
+            difficulty_seeds: number[];
             /** Feature Importances */
             feature_importances: components["schemas"]["FeatureImportance"][];
             /** Feature Order */
             feature_order: string[];
+            /** Gnn Version */
+            gnn_version: string;
             /** Held Out Metrics */
             held_out_metrics: {
                 [key: string]: {
@@ -523,6 +1538,8 @@ export interface components {
             importance_type: string;
             /** Label Source */
             label_source: string;
+            /** Learned From Verdicts */
+            learned_from_verdicts: number;
             /** Methods */
             methods: {
                 [key: string]: {
@@ -537,6 +1554,10 @@ export interface components {
             score_weights: {
                 [key: string]: number;
             };
+            /** Stealth Training Seeds */
+            stealth_training_seeds: {
+                [key: string]: number[];
+            };
             /** Training Corpus */
             training_corpus: {
                 [key: string]: number;
@@ -545,6 +1566,18 @@ export interface components {
             training_data: string;
             /** Training Seeds */
             training_seeds: number[];
+        };
+        /** ModelRun */
+        ModelRun: {
+            /** Created At */
+            created_at: string;
+            /** Promoted */
+            promoted: boolean;
+            report: components["schemas"]["LearningReport"];
+            /** Run Id */
+            run_id: number;
+            /** Version */
+            version: string;
         };
         /** NeighbourOut */
         NeighbourOut: {
@@ -654,6 +1687,25 @@ export interface components {
             /** Transaction Count */
             transaction_count: number;
         };
+        /** RemovedSentence */
+        RemovedSentence: {
+            /** Heading */
+            heading: string;
+            /** Reason */
+            reason: string;
+            /** Text */
+            text: string;
+        };
+        /**
+         * RingClearanceOut
+         * @description GET /api/sessions/{sid}/rings/{ring_id}/clearance.
+         */
+        RingClearanceOut: {
+            /** Accounts */
+            accounts: components["schemas"]["ClearanceOut"][];
+            /** Ring Id */
+            ring_id: string;
+        };
         /** RingFreezeOut */
         RingFreezeOut: {
             /** Blocked Volume */
@@ -708,6 +1760,72 @@ export interface components {
             /** Weight */
             weight: number;
         };
+        /** ScoreStep */
+        ScoreStep: {
+            /** Label */
+            label: string;
+            /** Points */
+            points: number;
+        };
+        /**
+         * SecondOpinion
+         * @description GET /api/sessions/{sid}/second-opinion.
+         */
+        SecondOpinion: {
+            /** Algorithm */
+            algorithm: string;
+            /** Both */
+            both: number;
+            /** Disagreements */
+            disagreements: components["schemas"]["Disagreement"][];
+            /** Gnn Only */
+            gnn_only: number;
+            labels: components["schemas"]["LabelledComparison"] | null;
+            /** Layers */
+            layers: number;
+            /** Model Version */
+            model_version: string;
+            /** Neither */
+            neither: number;
+            /** Parameters */
+            parameters: number;
+            /** Score Only */
+            score_only: number;
+            /** Threshold */
+            threshold: number;
+            /** Total Disagreements */
+            total_disagreements: number;
+        };
+        /**
+         * SessionCases
+         * @description GET /api/sessions/{sid}/cases: ring id -> its saved case (rings without one are absent).
+         */
+        SessionCases: {
+            /** Cases */
+            cases: {
+                [key: string]: components["schemas"]["CaseOut"];
+            };
+        };
+        /** ShapContribution */
+        ShapContribution: {
+            /** Feature */
+            feature: string;
+            /** Impact */
+            impact: number;
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+        };
+        /** ShapFeatureMean */
+        ShapFeatureMean: {
+            /** All Accounts */
+            all_accounts: number;
+            /** Feature */
+            feature: string;
+            /** Flagged */
+            flagged: number;
+        };
         /** ShapReason */
         ShapReason: {
             /** Feature */
@@ -718,10 +1836,43 @@ export interface components {
             label: string;
         };
         /**
+         * ShapSummary
+         * @description GET /api/sessions/{sid}/shap: mean absolute SHAP value per feature.
+         */
+        ShapSummary: {
+            /** Accounts */
+            accounts: number;
+            /** Features */
+            features: components["schemas"]["ShapFeatureMean"][];
+            /** Flagged Accounts */
+            flagged_accounts: number;
+        };
+        /**
          * SharedType
          * @enum {string}
          */
         SharedType: "DEVICE" | "IP";
+        /**
+         * SignalChange
+         * @description One behaviour, and the score the account would have if it looked typical.
+         */
+        SignalChange: {
+            /** Clears */
+            clears: boolean;
+            /** Current */
+            current: string;
+            /** Drop */
+            drop: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Score If Typical */
+            score_if_typical: number;
+            tier_if_typical: components["schemas"]["RiskTier"];
+            /** Typical */
+            typical: string;
+        };
         /** Summary */
         Summary: {
             data_quality: components["schemas"]["DataQuality"];
@@ -909,6 +2060,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
             /** @description Upload over the size cap */
             413: {
                 headers: {
@@ -929,6 +2089,85 @@ export interface operations {
             };
         };
     };
+    get_audit_api_audit_get: {
+        parameters: {
+            query?: {
+                case_id?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEntry"][];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_cases_api_cases_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseOut"][];
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;
@@ -945,6 +2184,280 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    get_integrations_api_integrations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Integrations"];
+                };
+            };
+        };
+    };
+    get_learning_api_learning_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningStatus"];
+                };
+            };
+        };
+    };
+    revert_model_api_learning_revert_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningStatus"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    start_training_api_learning_train_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningStatus"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    start_live_api_live_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveStartRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveStart"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    step_live_api_live__run_id__step_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveStepRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveTick"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -1019,6 +2532,252 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_clearance_api_sessions__session_id__accounts__account_id__clearance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClearanceOut"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_shap_api_sessions__session_id__accounts__account_id__shap_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplanationOut"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_session_cases_api_sessions__session_id__cases_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionCases"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_complaint_api_sessions__session_id__complaint_get: {
+        parameters: {
+            query: {
+                transaction_id: string;
+                reported_after_mins?: number | null;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintTrace"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
             /** @description Upload over the size cap */
             413: {
                 headers: {
@@ -1061,6 +2820,15 @@ export interface operations {
             };
             /** @description Unknown preset or session */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1121,6 +2889,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
             /** @description Upload over the size cap */
             413: {
                 headers: {
@@ -1132,6 +2909,77 @@ export interface operations {
             };
             /** @description Invalid body or CSV */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    graph_query_api_sessions__session_id__graph_query_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GraphQueryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphQueryResult"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The local service is not ready */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1166,6 +3014,15 @@ export interface operations {
             };
             /** @description Unknown preset or session */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1227,6 +3084,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
             /** @description Upload over the size cap */
             413: {
                 headers: {
@@ -1273,6 +3139,321 @@ export interface operations {
             };
             /** @description Unknown preset or session */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    save_case_api_sessions__session_id__rings__ring_id__case_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                ring_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseOut"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_ring_clearance_api_sessions__session_id__rings__ring_id__clearance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                ring_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RingClearanceOut"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    draft_case_api_sessions__session_id__rings__ring_id__draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                ring_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDraft"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description The local service is not ready */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_second_opinion_api_sessions__session_id__second_opinion_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecondOpinion"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_shap_summary_api_sessions__session_id__shap_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShapSummary"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1333,6 +3514,73 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Upload over the size cap */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Invalid body or CSV */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    start_fresh_api_sessions__session_id__start_fresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreshStart"];
+                };
+            };
+            /** @description Unknown preset or session */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
             /** @description Upload over the size cap */
             413: {
                 headers: {
@@ -1377,6 +3625,15 @@ export interface operations {
             };
             /** @description Unknown preset or session */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Out-of-order request */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -17,11 +17,15 @@ import { formatCount } from "../lib/format";
 import type { ThresholdsOut } from "../types/api";
 import {
   IconCollapse,
+  IconCompare,
   IconData,
+  IconFile,
   IconGraph,
   IconLogout,
   IconMoon,
+  IconPulse,
   IconRadar,
+  IconReport,
   IconRoute,
   IconSearch,
   IconShield,
@@ -44,23 +48,41 @@ interface NavItem {
 
 const GROUPS: { label: string; items: NavItem[] }[] = [
   { label: "Start", items: [{ page: "data", label: "Data & Trust", short: "Data", icon: IconData }] },
-  { label: "Detect", items: [{ page: "command", label: "Command Center", short: "Command", icon: IconRadar }] },
+  {
+    label: "Detect",
+    items: [
+      { page: "command", label: "Command Center", short: "Command", icon: IconRadar },
+      { page: "live", label: "Live Watch", short: "Live", icon: IconPulse },
+    ],
+  },
   {
     label: "Investigate",
     items: [
+      { page: "complaint", label: "Victim Complaint", short: "Victim", icon: IconReport },
       { page: "explorer", label: "Network Explorer", short: "Explorer", icon: IconGraph },
       { page: "trace", label: "Trace & Taint", short: "Trace", icon: IconRoute },
+      { page: "opinion", label: "Second Opinion", short: "Models", icon: IconCompare },
     ],
   },
-  { label: "Respond", items: [{ page: "respond", label: "Response Desk", short: "Respond", icon: IconShield }] },
+  {
+    label: "Respond",
+    items: [
+      { page: "respond", label: "Response Desk", short: "Respond", icon: IconShield },
+      { page: "cases", label: "Cases & Learning", short: "Cases", icon: IconFile },
+    ],
+  },
 ];
 
 export const PAGE_TITLES: Partial<Record<PageId, string>> = {
   data: "Data & Trust",
   command: "Command Center",
+  live: "Live Watch",
+  complaint: "Victim Complaint",
   explorer: "Network Explorer",
   trace: "Trace & Taint",
+  opinion: "Second Opinion",
   respond: "Response Desk",
+  cases: "Cases & Learning",
 };
 
 export { pageHref };
@@ -156,7 +178,7 @@ function Sidebar({ page }: { page: PageId }) {
         ))}
       </nav>
       {!collapsed ? (
-        <div className="px-6 py-4 text-[14px] text-dim">MuleTrace AI prototype, v1.2</div>
+        <div className="px-6 py-4 text-[14px] text-dim">MuleTrace AI prototype, v1.6</div>
       ) : null}
     </aside>
   );

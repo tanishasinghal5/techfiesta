@@ -1,16 +1,16 @@
 /** Response Desk: freeze simulator with an embedded graph, results, and the case file + STR PDF. */
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { patchQuery, useRoute } from "../app/router";
+import { Link, pageHref, patchQuery, useRoute } from "../app/router";
 import {
   CASE_STATUSES,
   MAX_FREEZE,
   addToFreeze,
-  caseKey,
+  browserNote,
   clearFreeze,
   removeFromFreeze,
   runFreeze,
-  setCase,
+  saveCase,
   setFreezeSet,
   sourceLabel,
   toErrorInfo,
@@ -19,6 +19,7 @@ import {
   withSession,
   type CaseStatus,
 } from "../app/store";
+import { CaseWriter } from "../components/CaseWriter";
 import { IconFile, IconSnow, IconX } from "../components/icons";
 import { NetworkGraph } from "../components/NetworkGraph";
 import { AccountId, CapabilityTag, ChokeMark, Empty, RoleShape, Spinner, Title } from "../components/ui";
@@ -68,34 +69,42 @@ function Bars({ before, after }: { before: number; after: number }) {
 function CaseFile({ ring, result }: { ring: Ring; result: AnalysisResult }) {
   const source = useStore((s) => s.source);
   const presets = useStore((s) => s.presets);
-  const key = caseKey(source, ring.ring_id);
-  const entry = useStore((s) => s.cases[key]) ?? { status: "NEW" as CaseStatus, notes: "", updatedAt: null };
+  const saved = useStore((s) => s.cases[ring.ring_id]);
   const freezeResult = useStore((s) => s.freezeResult);
-  const [notes, setNotes] = useState(entry.notes);
-  const [saving, setSaving] = useState(false);
+  /** What the analyst typed and the server does not have yet; null when there is nothing unsaved. */
+  const [draft, setDraft] = useState<string | null>(null);
+  const [state, setState] = useState<"idle" | "saving" | "failed">("idle");
   const [busy, setBusy] = useState(false);
-  const first = useRef(true);
+  const status: CaseStatus = saved?.status ?? "NEW";
+  const notes = draft ?? saved?.notes ?? "";
+  const old = saved?.notes || draft !== null ? "" : browserNote(source, ring.ring_id);
+  const latest = useRef<string | null>(null);
+  latest.current = draft;
+
+  const save = async (patch: { status?: CaseStatus; notes?: string }) => {
+    setState("saving");
+    const ok = await saveCase(ring.ring_id, patch);
+    setState(ok ? "idle" : "failed");
+    // Text typed while the request was on its way stays a draft and is saved next.
+    if (ok && patch.notes !== undefined && latest.current === patch.notes) setDraft(null);
+    return ok;
+  };
 
   useEffect(() => {
-    setNotes(entry.notes);
-    first.current = true;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    setSaving(true);
-    const id = window.setTimeout(() => {
-      setCase(key, { notes });
-      setSaving(false);
-    }, 400);
+    if (draft === null) return;
+    const id = window.setTimeout(() => void save({ notes: draft }), 500);
     return () => window.clearTimeout(id);
-  }, [notes, key]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft]);
+  // Leaving within that time must not lose the text.
+  useEffect(
+    () => () => {
+      if (latest.current !== null) void saveCase(ring.ring_id, { notes: latest.current });
+    },
+    [ring.ring_id],
+  );
 
-  const statusLabel = CASE_STATUSES.find((c) => c.id === entry.status)?.label ?? entry.status;
+  const statusLabel = CASE_STATUSES.find((c) => c.id === status)?.label ?? status;
 
   return (
     <section aria-labelledby="case-h" className="rounded-md bg-surface p-5 sm:p-6">
@@ -104,14 +113,14 @@ function CaseFile({ ring, result }: { ring: Ring; result: AnalysisResult }) {
           Case file, {ring.label}
         </h2>
         <span className="font-data text-[13px] text-dim" aria-live="polite">
-          {saving ? "saving…" : entry.updatedAt ? `saved ${formatUtc(entry.updatedAt)}` : "not saved yet"}
+          {state === "failed" ? "not saved" : state === "saving" || draft !== null ? "saving…" : saved ? `saved ${formatUtc(saved.updated_at)}` : "no case yet"}
         </span>
       </div>
       <div className="mt-4">
         <label htmlFor="case-status" className="label">
           Status
         </label>
-        <select id="case-status" className="select h-10 w-full" value={entry.status} onChange={(e) => setCase(key, { status: e.target.value as CaseStatus })}>
+        <select id="case-status" className="select h-10 w-full" value={status} onChange={(e) => void save({ status: e.target.value as CaseStatus })}>
           {CASE_STATUSES.map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
@@ -121,25 +130,38 @@ function CaseFile({ ring, result }: { ring: Ring; result: AnalysisResult }) {
       </div>
       <div className="mt-4">
         <label htmlFor="case-notes" className="label">
-          Analyst notes <span className="font-normal text-dim">(autosaved per ring and dataset)</span>
+          Analyst notes <span className="font-normal text-dim">(saved on the server as you type)</span>
         </label>
         <textarea
           id="case-notes"
           className="input min-h-[140px] py-2.5 font-sans leading-relaxed"
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          onChange={(e) => setDraft(e.target.value)}
           placeholder="What you checked, who you contacted, why you escalated…"
         />
+        {old ? (
+          <p className="mt-2 text-[14px] text-dim">
+            This browser has an older note for {ring.label}: “{old.length > 90 ? `${old.slice(0, 90)}…` : old}”{" "}
+            <button type="button" className="link" onClick={() => setDraft(old)}>
+              Use it here
+            </button>
+          </p>
+        ) : null}
       </div>
+      <CaseWriter ring={ring} onUse={(text) => setDraft(notes ? `${notes}\n\n${text}` : text)} />
       <button
         type="button"
-        className="btn mt-4 w-full"
+        className="btn mt-6 w-full"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
           try {
-            setCase(key, { notes });
+            if (draft !== null) await save({ notes: draft });
+            const clearance = await withSession((sid) => api.ringClearance(sid, ring.ring_id))
+              .then((r) => r.accounts)
+              .catch(() => undefined); // the report still works without this section
             const name = await downloadStr({
+              clearance,
               result,
               ringId: ring.ring_id,
               freeze: freezeResult,
@@ -162,6 +184,9 @@ function CaseFile({ ring, result }: { ring: Ring; result: AnalysisResult }) {
         Includes ring id, dataset, UTC time, accounts and scores, loop paths, transaction timeline, tainted volume, the simulation
         result{freezeResult ? "" : " (none run yet)"}, your notes and the assumptions.
       </p>
+      <Link to={pageHref("cases")} className="link mt-3 inline-block text-[14px]">
+        All cases and the audit trail
+      </Link>
     </section>
   );
 }
@@ -380,7 +405,7 @@ export default function ResponseDesk() {
         </div>
 
         <div>
-          <CaseFile ring={ring} result={result} />
+          <CaseFile key={`${result.session_id}:${ring.ring_id}`} ring={ring} result={result} />
         </div>
       </div>
     </div>

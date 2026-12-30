@@ -98,7 +98,7 @@ def _preset_load(preset_id: str) -> LoadResult:
 
 
 def list_presets() -> list[PresetInfo]:
-    """The 4 bundled presets with their validated transaction counts."""
+    """The bundled presets with their validated transaction counts."""
     return [
         PresetInfo(
             id=preset_id,
@@ -173,12 +173,15 @@ def run_analysis(
     model: MuleModel | None = None,
     source_id: str | None = None,
     quality: Mapping[str, int] | None = None,
+    pins: Mapping[str, str] | None = None,
+    dataset: str = "",
+    dataset_name: str = "",
 ) -> SessionState:
     """Full analysis of a validated transaction table into a new session (not yet stored).
 
     Louvain and cycle detection are timed as their own stages (``communities``,
     ``cycle_detection``) so the UI can show real per-step timings; ``pattern_detection`` is the
-    remaining feature enrichment (chain depths, densities).
+    remaining feature enrichment (chain depths, densities). ``pins`` are saved analyst verdicts.
     """
     th = thresholds or settings.thresholds
     mdl = model or get_model()
@@ -197,7 +200,7 @@ def run_analysis(
     features = patterns.artifacts.node_features
     iso_norm = isolation_scores(features) if not features.empty else None
     iso_ms = _ms(start)
-    scored = _score(patterns, iso_norm, th, mdl, timings)
+    scored = _score(patterns, iso_norm, th, mdl, timings, pins=pins)
     timings[STAGE_SCORING] += iso_ms
     return SessionState(
         session_id=uuid.uuid4().hex,
@@ -210,6 +213,10 @@ def run_analysis(
         base_timings_ms=timings,
         source_id=source_id,
         quality=dict(quality or {}),
+        feedback=dict(pins or {}),
+        model=mdl,
+        dataset=dataset,
+        dataset_name=dataset_name,
     )
 
 
@@ -225,7 +232,7 @@ def rescore(
         session.patterns,
         session.iso_norm,
         thresholds,
-        model or get_model(),
+        model or session.model or get_model(),
         timings,
         pins=session.feedback,
     )

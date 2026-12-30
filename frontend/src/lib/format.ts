@@ -109,6 +109,15 @@ const FEATURE_LABELS: Record<string, string> = {
   propagated_risk: "Propagated risk",
   isolation_anomaly_score: "Isolation anomaly",
   downstream_relay_ratio: "Downstream relay",
+  median_amount: "Typical amount",
+  largest_amount: "Largest amount",
+  round_amount_share: "Round amounts",
+  just_below_50k_share: "Just below ₹50,000",
+  large_transfer_share: "Large transfers",
+  upi_share: "UPI share",
+  imps_share: "IMPS share",
+  neft_share: "NEFT share",
+  card_share: "Card share",
 };
 
 export function featureLabel(feature: string): string {
@@ -120,6 +129,8 @@ const PRESET_SHORT: Record<string, string> = {
   preset_smurfing: "Smurfing",
   preset_layering_cycle: "Layering",
   preset_shared_device: "Shared-device",
+  preset_hidden_rings: "Hidden rings",
+  preset_delivery_riders: "Delivery riders",
 };
 
 export function presetShortName(id: string): string {

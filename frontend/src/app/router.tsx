@@ -9,17 +9,25 @@ export type PageId =
   | "hero"
   | "login"
   | "data"
+  | "live"
+  | "cases"
   | "command"
   | "explorer"
   | "trace"
+  | "complaint"
+  | "opinion"
   | "respond"
   | "notfound";
 
 export const APP_PATHS: Record<Exclude<PageId, "hero" | "login" | "notfound">, string> = {
   data: "/app/data",
+  live: "/app/live",
+  cases: "/app/cases",
   command: "/app/command",
   explorer: "/app/explorer",
   trace: "/app/trace",
+  complaint: "/app/complaint",
+  opinion: "/app/opinion",
   respond: "/app/respond",
 };
 

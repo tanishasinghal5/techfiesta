@@ -1,0 +1,52 @@
+{
+  "dataset": "kaggle.com/datasets/abhyudayrbih/rbih-nfpc-phase-2",
+  "history_days": 30,
+  "accounts": {
+    "labelled": 13110,
+    "mules": 374
+  },
+  "model_version": "mule-xgb-3.0.0",
+  "previous_version": "mule-xgb-2.0.0",
+  "gnn_version": "mule-sage-2.0.0",
+  "methods": {
+    "previous_score": {
+      "auc": 0.4799,
+      "average_precision": 0.0274,
+      "average_precision_95": [
+        0.0239,
+        0.032
+      ],
+      "flagged": 2101,
+      "tp": 61,
+      "recall": 0.1631,
+      "precision": 0.029,
+      "fpr": 0.1602
+    },
+    "score": {
+      "auc": 0.6935,
+      "average_precision": 0.3069,
+      "average_precision_95": [
+        0.2578,
+        0.3614
+      ],
+      "flagged": 153,
+      "tp": 102,
+      "recall": 0.2727,
+      "precision": 0.6667,
+      "fpr": 0.004
+    },
+    "gnn": {
+      "auc": 0.8258,
+      "average_precision": 0.4924,
+      "average_precision_95": [
+        0.4351,
+        0.5501
+      ],
+      "flagged": 315,
+      "tp": 190,
+      "recall": 0.508,
+      "precision": 0.6032,
+      "fpr": 0.0098
+    }
+  }
+}

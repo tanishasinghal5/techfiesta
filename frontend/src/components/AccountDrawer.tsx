@@ -1,12 +1,14 @@
 /** 360px right drawer for one account: scores, evidence, neighbours and next actions. */
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { navigate, pageHref } from "../app/router";
+import { Link, navigate, pageHref } from "../app/router";
 import { addToFreeze, sendFeedback, toErrorInfo, useStore, withSession } from "../app/store";
-import { featureLabel, formatCount, formatDuration, formatInr, formatScore } from "../lib/format";
+import { featureLabel, formatCount, formatDuration, formatInr, formatPct, formatScore } from "../lib/format";
 import { deviceCounts, loopDetails, whyFlagged } from "../lib/insights";
 import { api } from "../services/apiClient";
 import type { AccountDetail, AccountNode, Neighbour } from "../types/api";
+import { ClearancePanel } from "./ClearancePanel";
+import { ShapPanel } from "./ShapPanel";
 import { IconRoute, IconSnow, IconX } from "./icons";
 import { AccountId, ChokeMark, RiskBadge, RoleChip, Skeleton } from "./ui";
 
@@ -123,6 +125,12 @@ export function AccountDrawer({ node, onClose, onPick }: { node: AccountNode; on
           <div className="mt-2 font-data text-[13px] text-dim">
             final = base + 0.25 × {m.propagated_risk.toFixed(1)} inbound risk (capped at 100)
           </div>
+          {detail ? (
+            <Link to={pageHref("opinion")} className="mt-3 flex items-baseline justify-between gap-3 border-t border-line pt-3 text-[14px] hover:text-accent">
+              <span>Second model {detail.gnn_flagged ? (node.risk_tier === "LOW" ? "flags it" : "flags it too") : "does not flag it"}</span>
+              <span className="font-data tabular">{formatPct(detail.gnn_probability * 100, 0)}</span>
+            </Link>
+          ) : null}
         </section>
 
         <section>
@@ -141,6 +149,7 @@ export function AccountDrawer({ node, onClose, onPick }: { node: AccountNode; on
               </li>
             ))}
           </ul>
+          <ShapPanel node={node} sessionId={result.session_id} />
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 font-data text-[13px]">
             {(
               [
@@ -161,6 +170,8 @@ export function AccountDrawer({ node, onClose, onPick }: { node: AccountNode; on
             ))}
           </dl>
         </section>
+
+        <ClearancePanel node={node} sessionId={result.session_id} />
 
         {error ? <div className="text-[14px] text-risk-high">{error}</div> : null}
         {detail ? (

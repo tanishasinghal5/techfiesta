@@ -9,7 +9,7 @@
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
 
-import type { AccountNode, AnalysisResult, Edge, FreezeResponse, Ring } from "../types/api";
+import type { AccountNode, AnalysisResult, Clearance, Edge, FreezeResponse, Ring } from "../types/api";
 import { patternLabel, roleLabel } from "../lib/format";
 
 export const STR_DISCLAIMER = "Generated from synthetic demonstration data; not an official FIU-IND filing.";
@@ -29,6 +29,8 @@ export interface StrInput {
   /** Case-file status label and analyst notes (Response Desk). */
   caseStatus?: string;
   notes?: string;
+  /** What would clear each account, from the API (left out when it could not be loaded). */
+  clearance?: Clearance[];
 }
 
 export const STR_ASSUMPTIONS: readonly string[] = [
@@ -40,7 +42,7 @@ export const STR_ASSUMPTIONS: readonly string[] = [
 export const STR_LIMITATIONS: readonly string[] = [
   "Model trained and evaluated on synthetic data with planted rings; not validated on real bank data.",
   "Scores rank accounts for review; they are not a legal finding.",
-  "Batch analysis of one file; single currency; demo authentication only.",
+  "Analysis of one file; single currency; demo authentication only.",
 ];
 
 export interface StrReport {
@@ -245,7 +247,7 @@ export function feedbackSummary(members: AccountNode[]): string {
 
 // ---------------------------------------------------------------- document
 
-export function buildStrPdf({ result, ringId, freeze, generatedAt, datasetLabel, caseStatus, notes }: StrInput): StrReport {
+export function buildStrPdf({ result, ringId, freeze, generatedAt, datasetLabel, caseStatus, notes, clearance }: StrInput): StrReport {
   const ring = result.rings.find((r) => r.ring_id === ringId);
   if (!ring) throw new StrPdfError(`Ring ${ringId} is not in this analysis.`);
   if (Number.isNaN(generatedAt.getTime())) throw new StrPdfError("Invalid report date.");
@@ -349,7 +351,30 @@ export function buildStrPdf({ result, ringId, freeze, generatedAt, datasetLabel,
     { 0: { cellWidth: 46 }, 1: { cellWidth: 24 }, 2: { cellWidth: 16 }, 3: { cellWidth: 22 }, 4: { cellWidth: width - 108 } },
   );
 
-  heading("4. Transaction trail (chronological)");
+  heading("4. What would clear each account");
+  if (!clearance?.length) {
+    paragraph("Not available for this report.");
+  } else {
+    paragraph(
+      "The model re-scored each account with one behaviour at a time set to that of a typical unflagged account. This explains the model's score; it is not evidence for or against the account holder.",
+      8,
+    );
+    table(
+      ["Account", "Score", "Biggest single change", "What would clear it"],
+      clearance.map((c) => {
+        const top = c.signals[0];
+        return [
+          truncate(c.account_id),
+          c.model_score.toFixed(0),
+          top && top.drop >= 0.5 ? `${top.label}: ${top.current} (typical ${top.typical}). New score ${top.score_if_typical.toFixed(0)}` : "No single change lowers it",
+          c.summary,
+        ];
+      }),
+      { 0: { cellWidth: 44 }, 1: { cellWidth: 12, halign: "right" }, 2: { cellWidth: 60 }, 3: { cellWidth: width - 116 } },
+    );
+  }
+
+  heading("5. Transaction trail (chronological)");
   if (hops.length === 0) {
     paragraph("No transfers between ring members were recorded.");
   } else {
@@ -368,13 +393,13 @@ export function buildStrPdf({ result, ringId, freeze, generatedAt, datasetLabel,
     );
   }
 
-  heading("5. Freeze recommendation");
+  heading("6. Freeze recommendation");
   paragraph(freezeRecommendation(ring, freeze));
 
-  heading("6. Analyst feedback");
+  heading("7. Analyst feedback");
   paragraph(feedbackSummary(members));
 
-  heading("7. Loop paths and tainted volume");
+  heading("8. Loop paths and tainted volume");
   if (ring.cycle_paths.length === 0) paragraph("No closed loop was detected inside this ring.");
   for (const path of ring.cycle_paths) {
     paragraph(`Loop (${path.length} accounts): ${[...path, path[0] ?? ""].map((a) => truncate(a, 28)).join(" -> ")}`);
@@ -387,10 +412,10 @@ export function buildStrPdf({ result, ringId, freeze, generatedAt, datasetLabel,
     `Tainted volume inside the ring (flagged -> flagged transfers): ${formatInrPdf(ringTainted)}. Dataset-wide tainted volume: ${formatInrPdf(result.summary.total_tainted_volume)}. Ring total volume: ${formatInrPdf(ring.total_volume)}.`,
   );
 
-  heading("8. Analyst notes");
+  heading("9. Analyst notes");
   paragraph(notes && notes.trim() ? notes.trim() : "No analyst notes recorded.");
 
-  heading("9. Assumptions and limitations");
+  heading("10. Assumptions and limitations");
   for (const a of STR_ASSUMPTIONS) paragraph(`- Assumption: ${a}`, 8);
   for (const l of STR_LIMITATIONS) paragraph(`- Limitation: ${l}`, 8);
 
