@@ -24,3 +24,6 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
+
+# Saved cases and verdicts (SQLite)
+backend/var/

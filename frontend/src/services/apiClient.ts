@@ -6,9 +6,24 @@
 import type {
   AccountDetail,
   AnalysisResult,
+  CaseDraft,
+  Clearance,
+  ComplaintTrace,
   Evaluation,
+  Explanation,
+  GraphQueryRequest,
+  GraphQueryResult,
+  Integrations,
+  AuditEntry,
+  LearningStatus,
+  LiveStart,
+  LiveTick,
   ModelInfo,
   PathsResponse,
+  RingClearance,
+  SavedCase,
+  SecondOpinion,
+  ShapSummary,
   Role,
   TaintFlow,
   AnalyzeRequest,
@@ -144,11 +159,58 @@ export const api = {
       { signal },
     ),
 
+  clearance: (sessionId: string, accountId: string, signal?: AbortSignal) =>
+    request<Clearance>(
+      `/api/sessions/${encodeURIComponent(sessionId)}/accounts/${encodeURIComponent(accountId)}/clearance`,
+      { signal },
+    ),
+
+  ringClearance: (sessionId: string, ringId: string, signal?: AbortSignal) =>
+    request<RingClearance>(
+      `/api/sessions/${encodeURIComponent(sessionId)}/rings/${encodeURIComponent(ringId)}/clearance`,
+      { signal },
+    ),
+
+  sessionCases: (sessionId: string, signal?: AbortSignal) =>
+    request<{ cases: Record<string, SavedCase> }>(`/api/sessions/${encodeURIComponent(sessionId)}/cases`, { signal }),
+
+  saveCase: (sessionId: string, ringId: string, patch: { status?: SavedCase["status"]; notes?: string }) =>
+    request<SavedCase>(`/api/sessions/${encodeURIComponent(sessionId)}/rings/${encodeURIComponent(ringId)}/case`, {
+      method: "POST",
+      json: patch,
+    }),
+
+  startFresh: (sessionId: string) =>
+    request<{ cases: number; verdicts: number }>(`/api/sessions/${encodeURIComponent(sessionId)}/start-fresh`, { method: "POST" }),
+
+  cases: (signal?: AbortSignal) => request<SavedCase[]>("/api/cases", { signal }),
+
+  audit: (caseId?: number, signal?: AbortSignal) =>
+    request<AuditEntry[]>(`/api/audit${caseId === undefined ? "" : `?case_id=${caseId}`}`, { signal }),
+
+  learning: (signal?: AbortSignal) => request<LearningStatus>("/api/learning", { signal }),
+
+  trainCandidate: () => request<LearningStatus>("/api/learning/train", { method: "POST" }),
+
+  revertModel: () => request<LearningStatus>("/api/learning/revert", { method: "POST" }),
+
+  liveStart: (sessionId: string, signal?: AbortSignal) =>
+    request<LiveStart>("/api/live", { method: "POST", json: { session_id: sessionId }, signal }),
+
+  liveStep: (runId: string, step: number, signal?: AbortSignal) =>
+    request<LiveTick>(`/api/live/${encodeURIComponent(runId)}/step`, { method: "POST", json: { step }, signal }),
+
   paths: (
     sessionId: string,
     params: { source: string; target?: string | null; target_role?: Role | null; max_hops?: number },
     signal?: AbortSignal,
   ) => request<PathsResponse>(`/api/sessions/${encodeURIComponent(sessionId)}/paths?${qs(params)}`, { signal }),
+
+  complaint: (
+    sessionId: string,
+    params: { transaction_id: string; reported_after_mins?: number | null },
+    signal?: AbortSignal,
+  ) => request<ComplaintTrace>(`/api/sessions/${encodeURIComponent(sessionId)}/complaint?${qs(params)}`, { signal }),
 
   propagation: (
     sessionId: string,
@@ -158,6 +220,23 @@ export const api = {
 
   evaluation: (sessionId: string, signal?: AbortSignal) =>
     request<Evaluation>(`/api/sessions/${encodeURIComponent(sessionId)}/evaluation`, { signal }),
+
+  shap: (sessionId: string, accountId: string, signal?: AbortSignal) =>
+    request<Explanation>(`/api/sessions/${encodeURIComponent(sessionId)}/accounts/${encodeURIComponent(accountId)}/shap`, { signal }),
+
+  shapSummary: (sessionId: string, signal?: AbortSignal) =>
+    request<ShapSummary>(`/api/sessions/${encodeURIComponent(sessionId)}/shap`, { signal }),
+
+  secondOpinion: (sessionId: string, signal?: AbortSignal) =>
+    request<SecondOpinion>(`/api/sessions/${encodeURIComponent(sessionId)}/second-opinion`, { signal }),
+
+  integrations: (signal?: AbortSignal) => request<Integrations>("/api/integrations", { signal }),
+
+  draftCase: (sessionId: string, ringId: string, signal?: AbortSignal) =>
+    request<CaseDraft>(`/api/sessions/${encodeURIComponent(sessionId)}/rings/${encodeURIComponent(ringId)}/draft`, { method: "POST", signal }),
+
+  graphQuery: (sessionId: string, body: GraphQueryRequest, signal?: AbortSignal) =>
+    request<GraphQueryResult>(`/api/sessions/${encodeURIComponent(sessionId)}/graph-query`, { method: "POST", json: body, signal }),
 
   model: (signal?: AbortSignal) => request<ModelInfo>("/api/model", { signal }),
 

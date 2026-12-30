@@ -30,11 +30,23 @@ export const IconData = (p: IconProps) => (
     <path d="M5 12v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-6" />
   </Svg>
 );
+/** A speech bubble with an exclamation mark: someone reported something. */
+export const IconReport = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 5h14a1.5 1.5 0 011.5 1.5v8A1.5 1.5 0 0119 16h-6.5L8 20v-4H5a1.5 1.5 0 01-1.5-1.5v-8A1.5 1.5 0 015 5z" />
+    <path d="M12 8v3.2M12 13.4v.1" />
+  </Svg>
+);
 export const IconRadar = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="8.5" />
     <circle cx="12" cy="12" r="4.5" />
     <path d="M12 12l5.5-5.5" />
+  </Svg>
+);
+export const IconPulse = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 12h4l2.5-6.5 4.5 13 2.5-6.5H21" />
   </Svg>
 );
 export const IconGraph = (p: IconProps) => (
@@ -43,6 +55,12 @@ export const IconGraph = (p: IconProps) => (
     <circle cx="18" cy="6" r="2.2" />
     <circle cx="12" cy="17.5" r="2.2" />
     <path d="M8 7.6l7.9-1.2M7.2 9l3.6 6.6M17 8.1l-4 7.4" />
+  </Svg>
+);
+export const IconCompare = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="9" cy="12" r="5.5" />
+    <circle cx="15" cy="12" r="5.5" />
   </Svg>
 );
 export const IconRoute = (p: IconProps) => (

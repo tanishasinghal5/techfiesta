@@ -12,6 +12,12 @@ from app.config import DEFAULT_ALLOWED_ORIGINS, Limits, Settings
 from app.main import create_app
 
 
+@pytest.fixture(autouse=True)
+def _no_real_database(monkeypatch: pytest.MonkeyPatch) -> None:
+    """create_app() without settings must never open the developer's saved cases."""
+    monkeypatch.setenv("MULETRACE_DB", ":memory:")
+
+
 @pytest.fixture
 def test_settings() -> Settings:
     return Settings(allowed_origins=DEFAULT_ALLOWED_ORIGINS, log_level="WARNING", limits=Limits())

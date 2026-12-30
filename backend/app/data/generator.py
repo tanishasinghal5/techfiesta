@@ -11,7 +11,13 @@ entities:
 * Shared-device syndicate: 3 mule pairs sharing 2 devices and 1 IP, fed by victim payments and
   draining into one collector.
 
-Run ``python -m app.data.generator --out app/data/presets`` to write the four demo presets and
+``STEALTH_LEVELS`` makes the same rings harder to find: members also make ordinary payments
+(camouflage), hold money for hours instead of minutes, and split what they send on. The harder
+levels also add legitimate rent collectors, who gather money from flatmates and pass it on. With
+the default parameters none of this draws from the random generator, so existing seeds still give
+byte-identical files.
+
+Run ``python -m app.data.generator --out app/data/presets`` to write the demo presets and
 ``ground_truth.json``; ``--benchmark N --out FILE`` writes an N-transaction file.
 """
 
@@ -53,6 +59,8 @@ PATTERN_LAYERING: Final[str] = "CIRCULAR_LAYERING"
 PATTERN_SYNDICATE: Final[str] = "SHARED_DEVICE_SYNDICATE"
 PATTERN_MERCHANT: Final[str] = "LEGITIMATE_MERCHANT"
 PATTERN_PAYER: Final[str] = "LEGITIMATE_PAYER"
+PATTERN_COLLECTOR: Final[str] = "LEGITIMATE_COLLECTOR"
+PATTERN_RIDER: Final[str] = "LEGITIMATE_DELIVERY_RIDER"
 
 ROLE_ORIGINATOR: Final[str] = "ORIGINATOR"
 ROLE_MULE: Final[str] = "MULE"
@@ -123,6 +131,26 @@ class GeneratorParams:
     syndicate_amount_range: tuple[float, float] = (5_000.0, 25_000.0)
     syndicate_fee_range: tuple[float, float] = (0.01, 0.03)
     syndicate_hop_s: tuple[int, int] = (120, 480)
+    # Days kept free at the end of the window so a ring started late still finishes inside it.
+    ring_span_days: int = 4
+    # Stealth (all inert by default, see STEALTH_LEVELS). Camouflage, extra split parts and
+    # collector rows come out of the n_background budget, so row counts stay exact.
+    camouflage_txns: tuple[int, int] = (0, 0)
+    camouflage_contacts: tuple[int, int] = (2, 5)
+    split_parts: tuple[int, int] = (1, 1)
+    split_spacing_mins: tuple[int, int] = (10, 90)
+    # Legitimate rent collectors: flatmates pay one person, who pays the landlord soon after.
+    n_collectors: int = 0
+    # Legitimate delivery riders: customers pay the rider, who soon pays it all to the courier.
+    # No training dataset has them, so they stand for a kind of business the model never saw.
+    n_riders: int = 0
+    rider_shifts: tuple[int, int] = (2, 3)
+    rider_customers: tuple[int, int] = (4, 8)
+    rider_order_range: tuple[float, float] = (300.0, 4_000.0)
+    rider_remit_mins: tuple[int, int] = (5, 25)
+    collector_flatmates: tuple[int, int] = (2, 4)
+    collector_share_range: tuple[float, float] = (5_000.0, 18_000.0)
+    collector_delay_mins: tuple[int, int] = (5, 600)
 
     @property
     def planted_transaction_count(self) -> int:
@@ -152,11 +180,40 @@ class GeneratorParams:
             self.syndicate_pairs < 1 or self.syndicate_victims_per_pair < 1
         ):
             raise ValueError("syndicate needs >= 1 pair and >= 1 victim per pair")
+        if self.n_riders < 0:
+            raise ValueError("n_riders must be >= 0")
+        if min(self.camouflage_txns) < 0 or min(self.split_parts) < 1 or self.n_collectors < 0:
+            raise ValueError("camouflage_txns and n_collectors must be >= 0, split_parts >= 1")
         lo, hi = self.background_amount_range
         if not 0 < lo < hi:
             raise ValueError("background_amount_range must satisfy 0 < low < high")
         if not self.channel_weights or any(w < 0 for w in self.channel_weights.values()):
             raise ValueError("channel_weights must be non-empty and non-negative")
+
+
+# How well the planted rings hide. "easy" is the original generator; every parameter not listed
+# keeps its default. Difficulty is a property of the data only: scoring never sees the level.
+STEALTH_LEVELS: Final[dict[str, dict[str, Any]]] = {
+    "easy": {},
+    "medium": {
+        "camouflage_txns": (2, 6),
+        "split_parts": (1, 2),
+        "smurf_dwell_s": (10 * 60, 90 * 60),
+        "layering_gap_mins": (30, 240),
+        "syndicate_hop_s": (20 * 60, 120 * 60),
+        "ring_span_days": 6,
+        "n_collectors": 4,
+    },
+    "hard": {
+        "camouflage_txns": (6, 14),
+        "split_parts": (1, 3),
+        "smurf_dwell_s": (2 * 3600, 24 * 3600),
+        "layering_gap_mins": (3 * 60, 18 * 60),
+        "syndicate_hop_s": (1 * 3600, 10 * 3600),
+        "ring_span_days": 9,
+        "n_collectors": 8,
+    },
+}
 
 
 def make_params(params: GeneratorParams | Mapping[str, Any] | None) -> GeneratorParams:
@@ -259,9 +316,30 @@ def _randint(rng: np.random.Generator, bounds: tuple[int, int]) -> int:
 def _ring_start(b: _Builder, p: GeneratorParams) -> int:
     """A start time well inside the window so the whole pattern fits."""
     first_day = min(3, max(p.days - 1, 0))
-    last_day = max(first_day, p.days - 4)
+    last_day = max(first_day, p.days - p.ring_span_days)
     day = int(b.rng.integers(first_day, last_day + 1))
     return b.base_epoch + day * SECONDS_PER_DAY + int(b.rng.integers(0, SECONDS_PER_DAY))
+
+
+def _send_on(
+    b: _Builder,
+    p: GeneratorParams,
+    sender: _Account,
+    receiver: _Account,
+    amount: float,
+    epoch: int,
+    channel: str,
+) -> int:
+    """Send ``amount`` in ``split_parts`` transfers starting at ``epoch``; return the last epoch."""
+    if p.split_parts == (1, 1):
+        b.add(sender, receiver, amount, epoch, channel)
+        return epoch
+    parts = _randint(b.rng, p.split_parts)
+    for share in b.rng.dirichlet(np.full(parts, 6.0)):
+        b.add(sender, receiver, amount * float(share), epoch, channel)
+        last = epoch
+        epoch += 60 * _randint(b.rng, p.split_spacing_mins)
+    return last
 
 
 def _plant_smurfing(b: _Builder, p: GeneratorParams, pool: list[_Account], ring_id: str) -> None:
@@ -282,7 +360,8 @@ def _plant_smurfing(b: _Builder, p: GeneratorParams, pool: list[_Account], ring_
         b.add(originator, mule, share, t, "IMPS")
         fee = _uniform(b.rng, p.smurf_fee_range)
         dwell = _randint(b.rng, p.smurf_dwell_s)
-        b.add(mule, cash_outs[i % len(cash_outs)], share * (1.0 - fee), t + dwell, "UPI")
+        cash_out = cash_outs[i % len(cash_outs)]
+        _send_on(b, p, mule, cash_out, share * (1.0 - fee), t + dwell, "UPI")
     b.rings.append(
         {
             "ring_id": ring_id,
@@ -309,12 +388,12 @@ def _plant_layering(b: _Builder, p: GeneratorParams, pool: list[_Account], ring_
     loop = [originator, *cycle_members, originator]
     cycle_path: list[str] = [a.account_id for a in loop[:-1]]
     for src, dst in itertools.pairwise(loop):
-        b.add(src, dst, amount, t, "IMPS")
+        t = _send_on(b, p, src, dst, amount, t, "IMPS")
         amount *= 1.0 - p.layering_fee
         t += 60 * _randint(b.rng, p.layering_gap_mins)
     path = [originator, *chain]
     for src, dst in itertools.pairwise(path):
-        b.add(src, dst, amount, t, "IMPS")
+        t = _send_on(b, p, src, dst, amount, t, "IMPS")
         amount *= 1.0 - p.layering_fee
         t += 60 * _randint(b.rng, p.layering_gap_mins)
     b.rings.append(
@@ -360,10 +439,10 @@ def _plant_syndicate(
             b.add(victim, a, amount, t, "UPI")
             t += _randint(b.rng, p.syndicate_hop_s)
             amount *= 1.0 - _uniform(b.rng, p.syndicate_fee_range)
-            b.add(a, c, amount, t, "UPI")
+            t = _send_on(b, p, a, c, amount, t, "UPI")
             t += _randint(b.rng, p.syndicate_hop_s)
             amount *= 1.0 - _uniform(b.rng, p.syndicate_fee_range)
-            b.add(c, collector, amount, t, "IMPS")
+            _send_on(b, p, c, collector, amount, t, "IMPS")
     members = [acc for pair in pairs for acc in pair]
     b.rings.append(
         {
@@ -429,6 +508,81 @@ def _plant_payers(
             b.add(payer, background[int(idx)], amount, start + int(offset), "NEFT")
         used += wanted
     return used
+
+
+def _plant_camouflage(
+    b: _Builder, p: GeneratorParams, members: list[_Account], background: list[_Account]
+) -> None:
+    """Give ring members an ordinary payment life: small transfers to and from a few contacts."""
+    if p.camouflage_txns == (0, 0) or not background:
+        return
+    hour_p = np.asarray(_HOUR_WEIGHTS) / sum(_HOUR_WEIGHTS)
+    for member in members:
+        n_contacts = min(_randint(b.rng, p.camouflage_contacts), len(background))
+        contacts = b.rng.choice(len(background), size=n_contacts, replace=False)
+        for _ in range(_randint(b.rng, p.camouflage_txns)):
+            other = background[int(contacts[int(b.rng.integers(n_contacts))])]
+            amount = np.clip(
+                b.rng.lognormal(np.log(p.background_amount_median), p.background_amount_sigma),
+                *p.background_amount_range,
+            )
+            epoch = (
+                b.base_epoch
+                + int(b.rng.integers(0, p.days)) * SECONDS_PER_DAY
+                + int(b.rng.choice(24, p=hour_p)) * 3600
+                + int(b.rng.integers(0, 3600))
+            )
+            if b.rng.random() < 0.5:
+                b.add(member, other, float(amount), epoch, "UPI")
+            else:
+                b.add(other, member, float(amount), epoch, "UPI")
+
+
+def _plant_collectors(b: _Builder, p: GeneratorParams, background: list[_Account]) -> None:
+    """Legitimate quick pass-through: flatmates pay one person, who pays the landlord."""
+    if p.n_collectors == 0 or len(background) < p.collector_flatmates[1] + 2:
+        return
+    for _ in range(p.n_collectors):
+        size = _randint(b.rng, p.collector_flatmates)
+        picks = b.rng.choice(len(background), size=size + 2, replace=False)
+        collector, landlord, *flatmates = (background[int(i)] for i in picks)
+        b.label(collector, LABEL_LEGITIMATE, None, ROLE_NORMAL, PATTERN_COLLECTOR)
+        day = int(b.rng.integers(0, max(p.days - 2, 1)))
+        start = b.base_epoch + day * SECONDS_PER_DAY + 9 * 3600
+        share = _uniform(b.rng, p.collector_share_range)
+        last = start
+        for mate in flatmates:
+            epoch = start + int(b.rng.integers(0, 10 * 3600))
+            b.add(mate, collector, share, epoch, "UPI")
+            last = max(last, epoch)
+        delay = 60 * _randint(b.rng, p.collector_delay_mins)
+        b.add(collector, landlord, share * (size + 1), last + delay, "NEFT")
+
+
+def _plant_riders(b: _Builder, p: GeneratorParams, background: list[_Account]) -> None:
+    """Legitimate and very mule-like: cash-on-delivery riders passing takings to the courier."""
+    if p.n_riders == 0:
+        return
+    if len(background) < p.n_riders + 1 + p.rider_customers[1]:
+        raise ValueError(f"too few background accounts for {p.n_riders} riders")
+    picks = [int(i) for i in b.rng.choice(len(background), size=p.n_riders + 1, replace=False)]
+    courier = background[picks[0]]
+    b.label(courier, LABEL_LEGITIMATE, None, ROLE_NORMAL, PATTERN_RIDER)
+    customers = [a for i, a in enumerate(background) if i not in set(picks)]
+    for i in picks[1:]:
+        rider = background[i]
+        b.label(rider, LABEL_LEGITIMATE, None, ROLE_NORMAL, PATTERN_RIDER)
+        shifts = _randint(b.rng, p.rider_shifts)
+        for day in b.rng.choice(max(p.days - 1, shifts), size=shifts, replace=False):
+            t = b.base_epoch + int(day) * SECONDS_PER_DAY + 60 * _randint(b.rng, (600, 1080))
+            taken = 0.0
+            stops = _randint(b.rng, p.rider_customers)
+            for c in b.rng.choice(len(customers), size=stops, replace=False):
+                amount = round(_uniform(b.rng, p.rider_order_range), 2)
+                b.add(customers[int(c)], rider, amount, t, "UPI")
+                taken += amount
+                t += 60 * _randint(b.rng, (2, 9))
+            b.add(rider, courier, taken, t + 60 * _randint(b.rng, p.rider_remit_mins), "IMPS")
 
 
 def _plant_background(
@@ -571,6 +725,15 @@ def generate_dataset(
         victims = [background[int(i)] for i in victim_idx]
         _plant_syndicate(b, p, ring_pool[cursor : cursor + size], victims, "R-SYND")
         cursor += size
+    _plant_camouflage(b, p, ring_pool, background)
+    _plant_collectors(b, p, background)
+    _plant_riders(b, p, background)
+    # Rows beyond the base pattern come out of the background budget.
+    base_rows = planted - p.n_merchants * (p.merchant_payments + p.merchant_settlements)
+    extra = len(b.senders) - base_rows
+    if extra > n_background:
+        raise ValueError(f"n_background={n_background} is too small for {extra} stealth rows")
+    n_background -= extra
     _plant_merchants(b, p, merchants, background)
     payer_rows = _plant_payers(b, p, payers, background, n_background // 4)
     _plant_background(b, p, background, n_background - payer_rows)
@@ -632,11 +795,23 @@ PRESETS: Final[dict[str, dict[str, Any]]] = {
         "n_background": 400,
         "params": {"include_smurfing": False, "include_layering": False},
     },
+    "preset_hidden_rings": {
+        "name": "Hidden rings",
+        "description": "All 3 rings in hiding: normal spending, hours of waiting, split transfers.",
+        "n_background": 1500,
+        "params": STEALTH_LEVELS["hard"],
+    },
+    "preset_delivery_riders": {
+        "name": "Delivery riders",
+        "description": "All 3 rings plus 12 honest riders who pass cash on like mules do.",
+        "n_background": 1500,
+        "params": {"n_riders": 12},
+    },
 }
 
 
 def write_presets(out_dir: Path, seed: int | None = None) -> dict[str, Any]:
-    """Write the 4 preset CSVs and ground_truth.json into ``out_dir``; return the ground truth."""
+    """Write the preset CSVs and ground_truth.json into ``out_dir``; return the ground truth."""
     seed = settings.seeds.demo if seed is None else seed
     out_dir.mkdir(parents=True, exist_ok=True)
     truth: dict[str, Any] = {}

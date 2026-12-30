@@ -18,6 +18,11 @@ from starlette.responses import Response
 
 from app.api.routes import ApiError, router
 from app.config import Settings, load_settings
+from app.services.case_store import CaseStore
+from app.services.gnn import get_gnn
+from app.services.graph_db import GraphDb
+from app.services.learning import LearningService
+from app.services.live import LiveStore
 from app.services.ml_scorer import get_model
 from app.services.session_store import SessionStore
 
@@ -103,9 +108,13 @@ async def _unhandled_exception_handler(request: Request, exc: Exception) -> Resp
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Load the trained model once at start-up; a missing or mismatched model fails loudly."""
     model = get_model()
-    app.state.model_version = model.version
-    logger.info("Loaded model %s", model.version)
+    get_gnn()
+    app.state.model_version = model.version  # as shipped; app.state.learning.active may differ
+    app.state.learning = LearningService(app.state.cases, model)
+    logger.info("Loaded model %s", app.state.learning.active.version)
     yield
+    app.state.graph_db.close()
+    app.state.cases.close()
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -118,6 +127,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = cfg
     app.state.started_at = time.monotonic()
     app.state.sessions = SessionStore(cfg.session_lru_size)
+    app.state.live_runs = LiveStore()
+    app.state.cases = CaseStore(cfg.db_path)
+    app.state.graph_db = GraphDb(cfg)  # connects on first use
 
     @app.middleware("http")
     async def request_timing(

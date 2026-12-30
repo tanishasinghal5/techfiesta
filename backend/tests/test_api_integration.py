@@ -71,7 +71,7 @@ def client_module() -> Any:
 # --------------------------------------------------------------------------- presets / analyze
 
 
-def test_ac1_four_presets_listed(client: TestClient) -> None:
+def test_ac1_presets_listed(client: TestClient) -> None:
     resp = client.get("/api/presets")
     assert resp.status_code == 200
     presets = resp.json()
@@ -80,6 +80,8 @@ def test_ac1_four_presets_listed(client: TestClient) -> None:
         "preset_smurfing",
         "preset_layering_cycle",
         "preset_shared_device",
+        "preset_hidden_rings",
+        "preset_delivery_riders",
     ]
     for p in presets:
         assert set(p) == {"id", "name", "description", "transaction_count"}
@@ -107,7 +109,7 @@ def test_ac1_combined_demo_has_three_rings_and_full_contract(demo: dict[str, Any
         "dwell_threshold_mins": 10.0,
         "pass_through_threshold": 0.85,
     }
-    assert s["model_version"] == "mule-xgb-1.0.0"
+    assert s["model_version"] == "mule-xgb-3.0.0"
     assert s["time_bounds"]["min_epoch"] <= s["time_bounds"]["max_epoch"]
     for ring in demo["rings"]:
         assert len(ring["choke_point_ids"]) == 2

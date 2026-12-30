@@ -16,13 +16,17 @@ interface Item {
   node?: { tier: "HIGH" | "MEDIUM" | "LOW"; score: number; role: "ORIGINATOR" | "BRIDGE" | "MULE" | "CASH_OUT" | "NORMAL" };
 }
 
-const PAGES: { page: "data" | "command" | "explorer" | "trace" | "respond"; label: string; hint: string; tab?: string }[] = [
+const PAGES: { page: "data" | "command" | "live" | "cases" | "explorer" | "trace" | "complaint" | "opinion" | "respond"; label: string; hint: string; tab?: string }[] = [
   { page: "data", label: "Data Intake", hint: "Pick a dataset or upload a CSV" },
   { page: "data", label: "Model & Limits", hint: "Model card, metrics, assumptions", tab: "model" },
   { page: "command", label: "Command Center", hint: "KPIs, rings, accounts, loops" },
+  { page: "live", label: "Live Watch", hint: "Replay the dataset and alert as rings form" },
+  { page: "complaint", label: "Victim Complaint", hint: "Follow a reported transfer and see what to freeze first" },
   { page: "explorer", label: "Network Explorer", hint: "Transaction graph and replay" },
-  { page: "trace", label: "Trace & Taint", hint: "Multi-hop paths and risk propagation" },
+  { page: "trace", label: "Trace & Taint", hint: "Multi-hop paths, risk propagation and Neo4j queries" },
+  { page: "opinion", label: "Second Opinion", hint: "Graph neural network against the risk score" },
   { page: "respond", label: "Response Desk", hint: "Freeze simulator and STR report" },
+  { page: "cases", label: "Cases & Learning", hint: "Review flagged accounts, saved cases, retraining and the audit trail" },
 ];
 
 export function CommandPalette({ onClose }: { onClose: () => void }) {

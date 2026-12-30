@@ -10,11 +10,15 @@ import { Login } from "./pages/Login";
 
 const DataTrust = lazy(() => import("./pages/DataTrust"));
 const CommandCenter = lazy(() => import("./pages/CommandCenter"));
+const LiveWatch = lazy(() => import("./pages/LiveWatch"));
 const Explorer = lazy(() => import("./pages/Explorer"));
 const TraceTaint = lazy(() => import("./pages/TraceTaint"));
+const VictimComplaint = lazy(() => import("./pages/VictimComplaint"));
+const SecondOpinion = lazy(() => import("./pages/SecondOpinion"));
 const ResponseDesk = lazy(() => import("./pages/ResponseDesk"));
+const CasesLearning = lazy(() => import("./pages/CasesLearning"));
 
-const PRESET_IDS = new Set(["combined_demo", "preset_smurfing", "preset_layering_cycle", "preset_shared_device"]);
+const PRESET_IDS = new Set(["combined_demo", "preset_smurfing", "preset_layering_cycle", "preset_shared_device", "preset_hidden_rings", "preset_delivery_riders"]);
 
 function PageLoading() {
   return (
@@ -80,6 +84,16 @@ function AppPage({ page }: { page: PageId }) {
         </NeedsAnalysis>
       );
       break;
+    case "live":
+      body = (
+        <NeedsAnalysis>
+          <LiveWatch />
+        </NeedsAnalysis>
+      );
+      break;
+    case "cases":
+      body = <CasesLearning />;
+      break;
     case "explorer":
       body = (
         <NeedsAnalysis>
@@ -91,6 +105,20 @@ function AppPage({ page }: { page: PageId }) {
       body = (
         <NeedsAnalysis>
           <TraceTaint />
+        </NeedsAnalysis>
+      );
+      break;
+    case "complaint":
+      body = (
+        <NeedsAnalysis>
+          <VictimComplaint />
+        </NeedsAnalysis>
+      );
+      break;
+    case "opinion":
+      body = (
+        <NeedsAnalysis>
+          <SecondOpinion />
         </NeedsAnalysis>
       );
       break;

@@ -313,6 +313,760 @@
     "seed": 42,
     "transaction_count": 1790
   },
+  "preset_delivery_riders": {
+    "accounts": {
+      "aahana.pillay942@okaxis": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "aarna.oak107@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "MULE"
+      },
+      "abeer.pandey530@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "aishani.dalia846@ybl": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "BRIDGE"
+      },
+      "aradhana.basu377@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "BRIDGE"
+      },
+      "ati.majumdar740@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "MULE"
+      },
+      "balhaar.sha759@okaxis": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "MULE"
+      },
+      "balvan.chopra995@okicici": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "bhavani.dugar289@okicici": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "CASH_OUT"
+      },
+      "brinda.date526@okhdfcbank": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "ORIGINATOR"
+      },
+      "chanchal.ramakrishnan914@okhdfcbank": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "comarchemicals830@paytm": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_MERCHANT",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "daksha.chada163@ybl": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "MULE"
+      },
+      "dalalfoodspvtltd340@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_MERCHANT",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "damyanti.khatri321@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "CASH_OUT"
+      },
+      "daraexportspvtltd639@okaxis": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_MERCHANT",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "darpan.chaudhary718@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "MULE"
+      },
+      "dayita.kar382@okaxis": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "duttchemicalsprivate10@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_MERCHANT",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "ekavir.bhargava926@okhdfcbank": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "ekbal.garg938@okaxis": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "elijah.shah415@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "faqid.kibe646@okhdfcbank": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "CASH_OUT"
+      },
+      "faris.devi779@okicici": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "girik.menon720@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "BRIDGE"
+      },
+      "girindra.chatterjee828@oksbi": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "jagdish.wason143@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "kohliexports78@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_PAYER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "leena.talwar115@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "manneexportsprivatel301@okaxis": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_PAYER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "mohini.prakash149@okicici": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "neha.magar506@okicici": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "ORIGINATOR"
+      },
+      "nihal.mukhopadhyay657@okhdfcbank": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "CASH_OUT"
+      },
+      "pranav.lanka632@oksbi": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "reddypvtltd778@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_MERCHANT",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "rushil.din234@paytm": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "rushil.saini678@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "saanvi.chaudhari604@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "MULE"
+      },
+      "sai.muni960@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "sanaya.dutt560@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "MULE"
+      },
+      "subramanianlogistics415@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_PAYER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "tanay.vaidya650@okaxis": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "tejas.shroff717@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "MULE"
+      },
+      "timothy.ravel37@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "turvi.raghavan607@okhdfcbank": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "upma.manne996@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "urvashi.contractor533@ybl": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "veda.shroff478@oksbi": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_DELIVERY_RIDER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "wahab.magar267@ybl": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "MULE"
+      },
+      "wishi.sathe931@okicici": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "yamini.sandhu980@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "zayan.apte119@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "MULE"
+      }
+    },
+    "description": "All 3 rings plus 12 honest riders who pass cash on like mules do.",
+    "name": "Delivery riders",
+    "rings": [
+      {
+        "account_ids": [
+          "neha.magar506@okicici",
+          "ekavir.bhargava926@okhdfcbank",
+          "abeer.pandey530@oksbi",
+          "yamini.sandhu980@oksbi",
+          "timothy.ravel37@paytm",
+          "leena.talwar115@oksbi",
+          "ekbal.garg938@okaxis",
+          "urvashi.contractor533@ybl",
+          "balvan.chopra995@okicici",
+          "sai.muni960@paytm",
+          "elijah.shah415@paytm",
+          "turvi.raghavan607@okhdfcbank",
+          "wishi.sathe931@okicici",
+          "damyanti.khatri321@paytm",
+          "bhavani.dugar289@okicici"
+        ],
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF"
+      },
+      {
+        "account_ids": [
+          "brinda.date526@okhdfcbank",
+          "girik.menon720@oksbi",
+          "aishani.dalia846@ybl",
+          "aradhana.basu377@paytm",
+          "balhaar.sha759@okaxis",
+          "aarna.oak107@paytm",
+          "tejas.shroff717@paytm",
+          "darpan.chaudhary718@paytm",
+          "nihal.mukhopadhyay657@okhdfcbank"
+        ],
+        "chain_path": [
+          "brinda.date526@okhdfcbank",
+          "balhaar.sha759@okaxis",
+          "aarna.oak107@paytm",
+          "tejas.shroff717@paytm",
+          "darpan.chaudhary718@paytm",
+          "nihal.mukhopadhyay657@okhdfcbank"
+        ],
+        "cycle_paths": [
+          [
+            "brinda.date526@okhdfcbank",
+            "girik.menon720@oksbi",
+            "aishani.dalia846@ybl",
+            "aradhana.basu377@paytm"
+          ]
+        ],
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER"
+      },
+      {
+        "account_ids": [
+          "zayan.apte119@oksbi",
+          "ati.majumdar740@oksbi",
+          "sanaya.dutt560@oksbi",
+          "daksha.chada163@ybl",
+          "wahab.magar267@ybl",
+          "saanvi.chaudhari604@oksbi",
+          "faqid.kibe646@okhdfcbank"
+        ],
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "shared_devices": [
+          "DEV-d3d9ccff24",
+          "DEV-3cbd966b3e"
+        ],
+        "shared_ip_hash": "f9a1d8f59886b546"
+      }
+    ],
+    "seed": 42,
+    "transaction_count": 1790
+  },
+  "preset_hidden_rings": {
+    "accounts": {
+      "aarna.oak107@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "MULE"
+      },
+      "abeer.pandey530@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "aishani.dalia846@ybl": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "BRIDGE"
+      },
+      "amrita.bhatti704@oksbi": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_COLLECTOR",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "aradhana.basu377@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "BRIDGE"
+      },
+      "ati.majumdar740@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "MULE"
+      },
+      "balhaar.sha759@okaxis": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "MULE"
+      },
+      "balvan.chopra995@okicici": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "bhavani.dugar289@okicici": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "CASH_OUT"
+      },
+      "brinda.date526@okhdfcbank": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "ORIGINATOR"
+      },
+      "comarchemicals830@paytm": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_MERCHANT",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "daksha.chada163@ybl": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "MULE"
+      },
+      "dalalfoodspvtltd340@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_MERCHANT",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "damyanti.khatri321@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "CASH_OUT"
+      },
+      "daraexportspvtltd639@okaxis": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_MERCHANT",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "darpan.chaudhary718@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "MULE"
+      },
+      "duttchemicalsprivate10@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_MERCHANT",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "ekavir.bhargava926@okhdfcbank": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "ekbal.garg938@okaxis": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "elijah.shah415@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "eta.nazareth826@oksbi": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_COLLECTOR",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "falguni.mallick467@okaxis": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_COLLECTOR",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "faqid.kibe646@okhdfcbank": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "CASH_OUT"
+      },
+      "girik.menon720@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "BRIDGE"
+      },
+      "imaran.dua542@okhdfcbank": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_COLLECTOR",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "isaac.bakshi90@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_COLLECTOR",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "kevin.solanki577@okaxis": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_COLLECTOR",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "kohliexports78@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_PAYER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "lajita.sood410@okhdfcbank": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_COLLECTOR",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "leena.talwar115@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "manneexportsprivatel301@okaxis": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_PAYER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "neha.magar506@okicici": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "ORIGINATOR"
+      },
+      "nihal.mukhopadhyay657@okhdfcbank": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "CASH_OUT"
+      },
+      "osha.suri571@okicici": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_COLLECTOR",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "reddypvtltd778@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_MERCHANT",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "saanvi.chaudhari604@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "MULE"
+      },
+      "sai.muni960@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "sanaya.dutt560@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "MULE"
+      },
+      "subramanianlogistics415@ybl": {
+        "label": "LEGITIMATE",
+        "pattern_type": "LEGITIMATE_PAYER",
+        "ring_id": null,
+        "role": "NORMAL"
+      },
+      "tejas.shroff717@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER",
+        "role": "MULE"
+      },
+      "timothy.ravel37@paytm": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "turvi.raghavan607@okhdfcbank": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "urvashi.contractor533@ybl": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "wahab.magar267@ybl": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "MULE"
+      },
+      "wishi.sathe931@okicici": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "yamini.sandhu980@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF",
+        "role": "MULE"
+      },
+      "zayan.apte119@oksbi": {
+        "label": "ILLICIT",
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "role": "MULE"
+      }
+    },
+    "description": "All 3 rings in hiding: normal spending, hours of waiting, split transfers.",
+    "name": "Hidden rings",
+    "rings": [
+      {
+        "account_ids": [
+          "neha.magar506@okicici",
+          "ekavir.bhargava926@okhdfcbank",
+          "abeer.pandey530@oksbi",
+          "yamini.sandhu980@oksbi",
+          "timothy.ravel37@paytm",
+          "leena.talwar115@oksbi",
+          "ekbal.garg938@okaxis",
+          "urvashi.contractor533@ybl",
+          "balvan.chopra995@okicici",
+          "sai.muni960@paytm",
+          "elijah.shah415@paytm",
+          "turvi.raghavan607@okhdfcbank",
+          "wishi.sathe931@okicici",
+          "damyanti.khatri321@paytm",
+          "bhavani.dugar289@okicici"
+        ],
+        "pattern_type": "SMURFING",
+        "ring_id": "R-SMURF"
+      },
+      {
+        "account_ids": [
+          "brinda.date526@okhdfcbank",
+          "girik.menon720@oksbi",
+          "aishani.dalia846@ybl",
+          "aradhana.basu377@paytm",
+          "balhaar.sha759@okaxis",
+          "aarna.oak107@paytm",
+          "tejas.shroff717@paytm",
+          "darpan.chaudhary718@paytm",
+          "nihal.mukhopadhyay657@okhdfcbank"
+        ],
+        "chain_path": [
+          "brinda.date526@okhdfcbank",
+          "balhaar.sha759@okaxis",
+          "aarna.oak107@paytm",
+          "tejas.shroff717@paytm",
+          "darpan.chaudhary718@paytm",
+          "nihal.mukhopadhyay657@okhdfcbank"
+        ],
+        "cycle_paths": [
+          [
+            "brinda.date526@okhdfcbank",
+            "girik.menon720@oksbi",
+            "aishani.dalia846@ybl",
+            "aradhana.basu377@paytm"
+          ]
+        ],
+        "pattern_type": "CIRCULAR_LAYERING",
+        "ring_id": "R-LAYER"
+      },
+      {
+        "account_ids": [
+          "zayan.apte119@oksbi",
+          "ati.majumdar740@oksbi",
+          "sanaya.dutt560@oksbi",
+          "daksha.chada163@ybl",
+          "wahab.magar267@ybl",
+          "saanvi.chaudhari604@oksbi",
+          "faqid.kibe646@okhdfcbank"
+        ],
+        "pattern_type": "SHARED_DEVICE_SYNDICATE",
+        "ring_id": "R-SYND",
+        "shared_devices": [
+          "DEV-46f351ef5e",
+          "DEV-711badf209"
+        ],
+        "shared_ip_hash": "bab798747e445c38"
+      }
+    ],
+    "seed": 42,
+    "transaction_count": 1790
+  },
   "preset_layering_cycle": {
     "accounts": {
       "adya.tella181@okaxis": {

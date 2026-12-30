@@ -257,3 +257,36 @@ describe("buildStrPdf", () => {
     ).toThrow(StrPdfError);
   });
 });
+
+describe("what would clear each account", () => {
+  const clearance = [
+    {
+      account_id: "mule.one@upi",
+      model_score: 97.2,
+      model_tier: "HIGH" as const,
+      flag_line: 40,
+      flagged: true,
+      signals: [
+        { id: "holding_time", label: "How long it holds money", current: "3 minutes", typical: "4.1 days", score_if_typical: 21.6, drop: 75.6, tier_if_typical: "LOW" as const, clears: true },
+      ],
+      clears_with: ["holding_time"],
+      cleared_score: 21.6,
+      tipping_point: "about 4.7 hours or longer",
+      summary: "It would not be flagged if it held money as long as a typical account (about 4.7 hours or longer).",
+    },
+  ];
+
+  it("prints the change, the new score and the sentence for each account", () => {
+    buildStrPdf({ result: makeResult(), ringId: "RING-B", freeze: null, generatedAt: DATE, clearance });
+    const table = autoTableSpy.mock.calls.map((c) => c[1] as UserOptions).find((o) => JSON.stringify(o.head).includes("What would clear it"));
+    const row = (table?.body as string[][])[0]!;
+    expect(row[0]).toBe("mule.one@upi");
+    expect(row[2]).toBe("How long it holds money: 3 minutes (typical 4.1 days). New score 22");
+    expect(row[3]).toContain("about 4.7 hours or longer");
+  });
+
+  it("says so when the explanation could not be loaded", () => {
+    buildStrPdf({ result: makeResult(), ringId: "RING-B", freeze: null, generatedAt: DATE });
+    expect(drawnText()).toContain("4. What would clear each account | Not available for this report.");
+  });
+});

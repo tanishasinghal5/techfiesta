@@ -1,0 +1,197 @@
+{
+  "model_version": "mule-sage-2.0.0",
+  "algorithm": "GraphSAGE, mean aggregation per relation (PyTorch Geometric)",
+  "feature_order": [
+    "in_degree",
+    "out_degree",
+    "fan_ratio",
+    "avg_dwell_mins",
+    "pass_through_ratio",
+    "pagerank",
+    "betweenness",
+    "shared_device_cluster",
+    "cycle_count",
+    "max_chain_depth",
+    "community_density",
+    "downstream_relay_ratio",
+    "median_amount",
+    "largest_amount",
+    "round_amount_share",
+    "just_below_50k_share",
+    "large_transfer_share",
+    "upi_share",
+    "imps_share",
+    "neft_share",
+    "card_share"
+  ],
+  "relations": [
+    "pays",
+    "paid_by",
+    "shares_device"
+  ],
+  "architecture": {
+    "layers": 3,
+    "hidden": 64,
+    "parameters": 51521
+  },
+  "training": {
+    "optimiser": "AdamW",
+    "learning_rate": 0.003,
+    "weight_decay": 0.0001,
+    "dropout": 0.3,
+    "epochs": 24,
+    "graphs": 168,
+    "accounts": 72661,
+    "mules": 4956,
+    "rbih_graphs": 276,
+    "rbih_accounts": 60791,
+    "rbih_mules": 1769
+  },
+  "threshold": 0.23,
+  "validation": {
+    "seeds": [
+      401,
+      402,
+      403,
+      404,
+      405,
+      406
+    ],
+    "chosen_epoch": 20,
+    "average_precision_per_restart": [
+      [
+        0.9935,
+        0.472
+      ],
+      [
+        0.9954,
+        0.4801
+      ],
+      [
+        0.9936,
+        0.4855
+      ]
+    ]
+  },
+  "library_versions": {
+    "python": "3.13.18",
+    "torch": "2.13.0",
+    "torch-geometric": "2.8.1",
+    "numpy": "2.5.5"
+  },
+  "difficulty_seeds": [
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310
+  ],
+  "difficulty_metrics": {
+    "easy": {
+      "tp": 297,
+      "fp": 0,
+      "fn": 0,
+      "tn": 4283,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "average_precision": 1.0
+    },
+    "medium": {
+      "tp": 290,
+      "fp": 8,
+      "fn": 7,
+      "tn": 4275,
+      "precision": 0.9732,
+      "recall": 0.9764,
+      "f1": 0.9748,
+      "fpr": 0.0019,
+      "average_precision": 0.9951
+    },
+    "hard": {
+      "tp": 293,
+      "fp": 5,
+      "fn": 4,
+      "tn": 4275,
+      "precision": 0.9832,
+      "recall": 0.9865,
+      "f1": 0.9849,
+      "fpr": 0.0012,
+      "average_precision": 0.9982
+    }
+  },
+  "preset_metrics": {
+    "combined_demo": {
+      "tp": 31,
+      "fp": 0,
+      "fn": 0,
+      "tn": 383,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "average_precision": 1.0
+    },
+    "preset_delivery_riders": {
+      "tp": 31,
+      "fp": 0,
+      "fn": 0,
+      "tn": 382,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "average_precision": 1.0
+    },
+    "preset_hidden_rings": {
+      "tp": 31,
+      "fp": 3,
+      "fn": 0,
+      "tn": 379,
+      "precision": 0.9118,
+      "recall": 1.0,
+      "f1": 0.9538,
+      "fpr": 0.0079,
+      "average_precision": 0.999
+    },
+    "preset_layering_cycle": {
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "tn": 108,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "average_precision": 1.0
+    },
+    "preset_shared_device": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "tn": 108,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "average_precision": 1.0
+    },
+    "preset_smurfing": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 0,
+      "tn": 108,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "average_precision": 1.0
+    }
+  }
+}

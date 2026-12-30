@@ -1,5 +1,5 @@
 /**
- * Global app store: dataset, analysis result, thresholds, case files, freeze set, toasts.
+ * Global app store: dataset, analysis result, thresholds, saved cases, freeze set, toasts.
  * A tiny external store read through useSyncExternalStore with selectors, so a page only
  * re-renders when the slice it reads changes. Durable slices are mirrored to localStorage.
  */
@@ -11,6 +11,7 @@ import type {
   AnalysisResult,
   FreezeResponse,
   PresetInfo,
+  SavedCase,
   StoredSource,
   Summary,
   ThresholdsOut,
@@ -28,19 +29,13 @@ export const MAX_FREEZE = 5;
 /** Uploaded CSV text is kept for refresh-restore only when it is at most this size. */
 const MAX_STORED_CSV = 2_500_000;
 
-export type CaseStatus = "NEW" | "UNDER_REVIEW" | "ESCALATED" | "STR_FILED";
+export type CaseStatus = SavedCase["status"];
 export const CASE_STATUSES: { id: CaseStatus; label: string }[] = [
   { id: "NEW", label: "New" },
   { id: "UNDER_REVIEW", label: "Under review" },
   { id: "ESCALATED", label: "Escalated" },
   { id: "STR_FILED", label: "STR filed" },
 ];
-
-export interface CaseEntry {
-  status: CaseStatus;
-  notes: string;
-  updatedAt: string | null;
-}
 
 export interface Toast {
   id: number;
@@ -71,7 +66,8 @@ export interface State {
   error: ErrorInfo | null;
   backendDown: boolean;
   analysedAt: string | null;
-  cases: Record<string, CaseEntry>;
+  /** Saved case of each ring in the current analysis, by ring id. Kept by the server. */
+  cases: Record<string, SavedCase>;
   freezeSet: string[];
   freezeResult: FreezeResponse | null;
   freezeRing: string | null;
@@ -121,7 +117,7 @@ function initialState(): State {
     error: null,
     backendDown: false,
     analysedAt: null,
-    cases: read("mt.cases", {}),
+    cases: {},
     freezeSet: [],
     freezeResult: null,
     freezeRing: null,
@@ -163,10 +159,6 @@ export function resetStore(patch: Partial<State> = {}): void {
 export function sourceKey(source: StoredSource | null): string {
   if (!source) return "none";
   return source.kind === "preset" ? source.presetId : `upload:${source.name}`;
-}
-
-export function caseKey(source: StoredSource | null, ringId: string): string {
-  return `${sourceKey(source)}::${ringId}`;
 }
 
 export function sourceLabel(source: StoredSource | null, presets: PresetInfo[] | null): string {
@@ -271,7 +263,7 @@ async function fetchAnalysis(
 
 /**
  * Run a full analysis for a dataset. The intake page drives the progress view from the
- * returned promise; the store keeps the result, the source and the case files.
+ * returned promise; the store keeps the result, and the source.
  */
 /** Each run takes a number; only the newest run may commit its result (a slow refresh-restore
  * finishing after a newer run must not overwrite it). */
@@ -285,6 +277,8 @@ export async function runAnalysis(
   setState({ analysing: true, error: null });
   try {
     const result = await fetchAnalysis(source, state.thresholds, options.signal, options.file);
+    if (seq !== runSeq) return result;
+    const cases = await casesFor(result.session_id);
     if (seq !== runSeq) return result;
     const stored: StoredSource =
       source.kind === "upload" && source.csv !== null && source.csv.length > MAX_STORED_CSV
@@ -300,6 +294,7 @@ export async function runAnalysis(
       freezeSet: [],
       freezeResult: null,
       freezeRing: null,
+      cases,
     });
     return result;
   } catch (err) {
@@ -345,7 +340,7 @@ export async function withSession<T>(fn: (sessionId: string) => Promise<T>): Pro
     noteNetwork(err);
     if (!isExpired(err) || !state.source) throw err;
     const fresh = await fetchAnalysis(state.source, state.thresholds);
-    setState({ result: fresh });
+    setState({ result: fresh, cases: await casesFor(fresh.session_id) });
     return fn(fresh.session_id);
   }
 }
@@ -368,7 +363,7 @@ export async function applyThresholds(next: ThresholdsOut): Promise<void> {
   setState({ rescoring: true });
   try {
     const result = await withSession((sid) => api.analyze({ session_id: sid, thresholds: next }));
-    setState({ result, previous: before, analysedAt: new Date().toISOString(), freezeResult: null });
+    setState({ result, previous: before, analysedAt: new Date().toISOString(), freezeResult: null, cases: await casesFor(result.session_id) });
     if (before) {
       const a = result.summary;
       const lines = [
@@ -386,15 +381,33 @@ export async function applyThresholds(next: ThresholdsOut): Promise<void> {
   }
 }
 
-export function setCase(key: string, patch: Partial<CaseEntry>): void {
-  const current = state.cases[key] ?? { status: "NEW", notes: "", updatedAt: null };
-  const cases = { ...state.cases, [key]: { ...current, ...patch, updatedAt: new Date().toISOString() } };
-  write("mt.cases", cases);
-  setState({ cases });
+/** Saved cases of an analysis, fetched before it is shown so no page flashes an empty case. */
+async function casesFor(sessionId: string): Promise<Record<string, SavedCase>> {
+  try {
+    return (await api.sessionCases(sessionId)).cases;
+  } catch (err) {
+    toast("error", "Saved cases could not be loaded", toErrorInfo(err).title);
+    return {};
+  }
 }
 
-export function getCase(key: string): CaseEntry {
-  return state.cases[key] ?? { status: "NEW", notes: "", updatedAt: null };
+/** Save a ring's status or notes. Returns false (with a toast) when it was not saved. */
+export async function saveCase(ringId: string, patch: { status?: CaseStatus; notes?: string }): Promise<boolean> {
+  const dataset = sourceKey(state.source);
+  try {
+    const saved = await withSession((sid) => api.saveCase(sid, ringId, patch));
+    if (sourceKey(state.source) === dataset) setState((s) => ({ cases: { ...s.cases, [ringId]: saved } }));
+    return true;
+  } catch (err) {
+    toast("error", "The case was not saved", toErrorInfo(err).title);
+    return false;
+  }
+}
+
+/** Notes written before cases moved to the server (v1.2) stay in this browser under this key. */
+export function browserNote(source: StoredSource | null, ringId: string): string {
+  const old = read<Record<string, { notes?: string }>>("mt.cases", {});
+  return old[`${sourceKey(source)}::${ringId}`]?.notes ?? "";
 }
 
 export function addToFreeze(id: string): boolean {
@@ -430,13 +443,16 @@ export async function runFreeze(ringId: string | null): Promise<void> {
   }
 }
 
-export async function sendFeedback(accountId: string, verdict: Verdict): Promise<void> {
+/** Save a verdict on the server. `quiet` skips the success toast (used by the review list). */
+export async function sendFeedback(accountId: string, verdict: Verdict, quiet = false): Promise<boolean> {
   try {
     const response = await withSession((sid) => api.feedback(sid, { account_id: accountId, verdict }));
     const result = state.result;
     if (result) setState({ result: applyFeedbackResponse(result, response) });
-    toast("success", verdict === "FALSE_POSITIVE" ? "Marked as false positive" : "Confirmed as fraud", accountId);
+    if (!quiet) toast("success", verdict === "FALSE_POSITIVE" ? "Marked as false positive" : "Confirmed as fraud", accountId);
+    return true;
   } catch (err) {
     toast("error", "Feedback failed", toErrorInfo(err).title);
+    return false;
   }
 }

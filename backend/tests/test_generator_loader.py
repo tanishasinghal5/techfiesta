@@ -24,7 +24,14 @@ from app.services.csv_loader import (
 )
 
 PRESET_DIR = Path(__file__).resolve().parents[1] / "app" / "data" / "presets"
-PRESET_IDS = ("combined_demo", "preset_smurfing", "preset_layering_cycle", "preset_shared_device")
+PRESET_IDS = (
+    "combined_demo",
+    "preset_smurfing",
+    "preset_layering_cycle",
+    "preset_shared_device",
+    "preset_hidden_rings",
+    "preset_delivery_riders",
+)
 HEADER = ",".join(REQUIRED_COLUMNS)
 
 
@@ -86,6 +93,8 @@ def test_fr01_preset_row_counts_and_ground_truth() -> None:
         "preset_smurfing": {"R-SMURF": 15},
         "preset_layering_cycle": {"R-LAYER": 9},
         "preset_shared_device": {"R-SYND": 7},
+        "preset_hidden_rings": {"R-SMURF": 15, "R-LAYER": 9, "R-SYND": 7},
+        "preset_delivery_riders": {"R-SMURF": 15, "R-LAYER": 9, "R-SYND": 7},
     }
     for preset_id, spec in gen.PRESETS.items():
         params = gen.make_params(spec["params"])

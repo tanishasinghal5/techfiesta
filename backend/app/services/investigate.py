@@ -34,7 +34,8 @@ import numpy as np
 import pandas as pd
 
 from app.config import settings
-from app.services.ml_scorer import evaluate, get_model
+from app.services.gnn import get_gnn
+from app.services.ml_scorer import MuleModel, evaluate, get_model, score_accounts
 from app.services.session_store import SessionState
 
 GROUND_TRUTH_PATH: Final[Path] = (
@@ -387,14 +388,20 @@ def _ground_truth() -> dict[str, Any]:
     return data
 
 
+def preset_truth(source_id: str | None) -> dict[str, Any] | None:
+    """Generator labels of a bundled dataset; None for uploads."""
+    truth: dict[str, Any] | None = _ground_truth().get(source_id or "")
+    return truth
+
+
 def _finite(value: Any) -> Any:
     if isinstance(value, float) and not math.isfinite(value):
         return None
     return value
 
 
-def model_info() -> dict[str, Any]:
-    model = get_model()
+def model_info(model: MuleModel | None = None) -> dict[str, Any]:
+    model = model or get_model()
     gain = model.booster.get_score(importance_type="total_gain")
     total = sum(gain.values()) or 1.0
     importances = sorted(
@@ -409,6 +416,11 @@ def model_info() -> dict[str, Any]:
         k: {m: _finite(v) for m, v in metrics.items()}
         for k, metrics in card.get("held_out_metrics", {}).items()
     }
+    gnn = get_gnn()
+    difficulty = {
+        level: {**rows, "gnn": gnn.card["difficulty_metrics"][level]}
+        for level, rows in card.get("difficulty_metrics", {}).items()
+    }
     p = settings.patterns
     r = settings.rings
     return {
@@ -421,10 +433,15 @@ def model_info() -> dict[str, Any]:
         "training_seeds": card.get("training_seeds", []),
         "held_out_seeds": card.get("held_out_seeds", []),
         "held_out_metrics": held_out,
-        "label_source": "Generator ground truth: accounts planted in a ring are ILLICIT",
-        "training_data": "Synthetic (Faker-based UPI-style generator)",
+        "stealth_training_seeds": card.get("stealth_training_seeds", {}),
+        "difficulty_seeds": card.get("difficulty_seeds", []),
+        "difficulty_metrics": difficulty,
+        "gnn_version": gnn.version,
+        "label_source": "Generator ground truth; publisher's labels for the RBI accounts",
+        "training_data": "Our synthetic datasets and the RBI Innovation Hub one (synthetic too)",
         "score_weights": card.get("score_weights", {}),
         "note": card.get("note", ""),
+        "learned_from_verdicts": card.get("learned_from_verdicts", 0),
         "methods": {
             "louvain": {
                 "full_graph_resolution": 1.0,
@@ -447,16 +464,26 @@ def model_info() -> dict[str, Any]:
     }
 
 
-def evaluation(state: SessionState) -> dict[str, Any]:
-    truth = _ground_truth().get(state.source_id or "")
+def evaluation(state: SessionState, learned_here: int = 0) -> dict[str, Any]:
+    """Accuracy of the model alone: analyst verdicts are taken out before scoring.
+
+    ``learned_here`` is how many verdicts on this dataset the model was trained on.
+    """
+    truth = preset_truth(state.source_id)
     if truth is None:
         return {
             "labelled": False,
+            "held_out": False,
             "source_id": state.source_id,
             "reason": "No ground-truth labels for this dataset (uploaded CSV)",
             "metrics": None,
         }
-    metrics = evaluate(state.scored, truth)
+    scored = state.scored
+    if state.feedback:
+        scored = score_accounts(
+            state.patterns, state.model, state.thresholds, iso_norm=state.iso_norm, reuse_iso=True
+        )
+    metrics = evaluate(scored, truth)
     tp, fp, fn = metrics["tp"], metrics["fp"], metrics["fn"]
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
@@ -466,8 +493,11 @@ def evaluation(state: SessionState) -> dict[str, Any]:
     return {
         "labelled": True,
         "source_id": state.source_id,
+        "held_out": learned_here == 0,
         "reason": (
-            f"Held-out: dataset seed {truth.get('seed')} is not among the training seeds "
+            f"Not held-out: this model learned from {learned_here} verdicts on this dataset"
+            if learned_here
+            else f"Held-out: dataset seed {truth.get('seed')} is not among the training seeds "
             f"{settings.seeds.training[0]}-{settings.seeds.training[-1]}"
         ),
         "metrics": out,

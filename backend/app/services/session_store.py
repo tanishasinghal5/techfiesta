@@ -5,12 +5,13 @@ from __future__ import annotations
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from app.config import Thresholds, settings
-from app.services.ml_scorer import ScoringResult
+from app.services.ml_scorer import MuleModel, ScoringResult
 from app.services.pattern_detector import PatternResults
 
 
@@ -34,8 +35,15 @@ class SessionState:
     base_timings_ms: dict[str, float] = field(default_factory=dict)
     # Preset id when the session came from a bundled dataset (enables labelled evaluation).
     source_id: str | None = None
+    # The model that scored this session. Re-scores keep using it after another one is activated.
+    model: MuleModel | None = None
+    # Hash and display name of the dataset: the key under which cases and verdicts are saved.
+    dataset: str = ""
+    dataset_name: str = ""
     # Data-quality counts from the CSV loader (rows received, kept, dropped by reason).
     quality: dict[str, int] = field(default_factory=dict)
+    # Derived objects that depend only on the graph; shared by every re-score of the session.
+    cache: dict[str, Any] = field(default_factory=dict)
 
 
 class SessionStore:

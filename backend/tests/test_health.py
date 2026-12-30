@@ -146,7 +146,9 @@ def test_nfr04_config_holds_spec_values() -> None:
     assert s.patterns.trail_window_hours == 48.0
     assert s.session_lru_size == 5
     assert s.seeds.global_seed == 42
-    assert len(s.features.feature_order) == 12  # 11 spec features + downstream_relay_ratio
+    assert (
+        len(s.features.feature_order) == 21
+    )  # 11 spec + downstream_relay_ratio + 9 payment (v1.6)
     assert set(s.seeds.training).isdisjoint(s.seeds.held_out)
 
 

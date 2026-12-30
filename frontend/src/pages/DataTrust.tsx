@@ -36,14 +36,18 @@ const PRESET_BLURB: Record<string, string> = {
   preset_smurfing: "One originator fans out to 12 mules that fan in to 2 cash-outs.",
   preset_layering_cycle: "A 4-account loop back to the originator, then a decaying 5-hop chain.",
   preset_shared_device: "Three mule pairs sharing devices and an IP, draining into a collector.",
+  preset_hidden_rings: "The same three rings, in hiding: normal spending, hours of waiting and split transfers. Expect misses.",
+  preset_delivery_riders: "All three rings plus 12 honest delivery riders, who pass customers' cash on as fast as mules do.",
 };
-const PRESET_ORDER = ["combined_demo", "preset_smurfing", "preset_layering_cycle", "preset_shared_device"];
+const PRESET_ORDER = ["combined_demo", "preset_smurfing", "preset_layering_cycle", "preset_shared_device", "preset_hidden_rings", "preset_delivery_riders"];
 
 const PRESET_SHAPES: Record<string, PatternId[]> = {
   combined_demo: ["fan", "loop", "device"],
   preset_smurfing: ["fan"],
   preset_layering_cycle: ["loop"],
   preset_shared_device: ["device"],
+  preset_hidden_rings: ["fan", "loop", "device"],
+  preset_delivery_riders: ["fan", "loop", "device"],
 };
 
 /** The planted ring(s) a dataset contains, drawn to the generator's shape. */
@@ -541,7 +545,7 @@ function Intake({ onRun }: { onRun: (source: StoredSource, file: File | undefine
               (smurfing), dwell time and pass-through ratio, and shared device or IP links.
             </Disclosure>
             <Disclosure summary="Scores and explanations">
-              mule-xgb-1.0.0 scores 12 graph features, blended with an Isolation Forest and a rapid-movement rule, then
+              mule-xgb-3.0.0 scores 21 signals (12 on how money moves, 9 on amounts and channels), blended with an Isolation Forest and a rapid-movement rule, then
               risk propagates 3 hops downstream. TreeSHAP gives the top reasons per account.
             </Disclosure>
           </div>
